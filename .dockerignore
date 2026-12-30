@@ -1,0 +1,14 @@
+node_modules
+dist
+.env
+.env.*
+data
+test-results
+playwright-report
+.git
+.codex
+.agents
+.aws
+public/reference
+docs
+*.log
