@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "description": "Approved portraits, textbook figure crops and other source assets. No external portraits are invented. Add reviewed source/permission metadata using the chapter asset instructions.",
+  "assets": [
+    {
+      "id": "hindi-chandni-moon-illustration",
+      "kind": "textbook",
+      "title": "चाँदनी और जल में उसका प्रतिबिंब",
+      "altText": "The textbook's illustration of a moon above water with a reflection; an illustration for the poem's night setting.",
+      "bookId": "hindi-maharashtra-9",
+      "revision": "e47f62b1edfd3cdc13ec6d8139d6ea6e98ac3a9911ffc990ad0312ba9f0428e2",
+      "chapterIndex": 0,
+      "pages": [11],
+      "page": 11,
+      "pageWidth": 1051,
+      "pageHeight": 1400,
+      "crop": [688, 990, 270, 309],
+      "sourceUrl": "https://books.ebalbharati.in/",
+      "attribution": "Hindi Lokbharati · eBalbharati · printed page 1",
+      "usage": "Display from the authorized local textbook; retain source attribution.",
+      "reviewed": true,
+      "reviewNote": "Visually checked against the pinned PDF page on 30 December 2026. The crop contains only the illustrative moon/water panel."
+    },
+    {
+      "id": "charlotte-bronte-portrait",
+      "kind": "portrait",
+      "title": "Charlotte Brontë",
+      "altText": "Historic engraved portrait of Charlotte Brontë, based on a drawing by George Richmond.",
+      "bookId": "english-maharashtra-9",
+      "revision": "282e3dd84d4cff85b683441e5f7c934b343a6bf87b97dd088bfefff19b0a004f",
+      "chapterIndex": 1,
+      "pages": [12, 13, 14],
+      "file": "ea1b4b290d5b7afbf1d2f1c516e0ad26460386901a2f49e7c6cee2cbae886ca5.jpg",
+      "sha256": "ea1b4b290d5b7afbf1d2f1c516e0ad26460386901a2f49e7c6cee2cbae886ca5",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Charlotte_Bront%C3%AB.jpg",
+      "attribution": "Courtesy of the University of Texas Libraries, The University of Texas at Austin. Portrait after George Richmond, published 1873.",
+      "license": "Public domain; University of Texas portrait collection (PCL-portraits).",
+      "licenseUrl": "https://commons.wikimedia.org/wiki/File:Charlotte_Bront%C3%AB.jpg#Licensing",
+      "reviewed": true,
+      "reviewNote": "Identity and public-domain provenance checked against Commons/University of Texas collection metadata on 30 December 2026. Presentation asset only; biography must come from the textbook."
+    }
+  ]
+}

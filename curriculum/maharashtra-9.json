@@ -1,0 +1,1315 @@
+{
+  "board": "Maharashtra State Board",
+  "medium": "English",
+  "grade": 9,
+  "catalogYear": 2026,
+  "books": [
+    {
+      "id": "mathematics-1-maharashtra-9",
+      "officialId": "903000608",
+      "file": "mathematics-1.pdf",
+      "title": "Mathematics Part 1",
+      "subject": "Mathematics",
+      "color": "#d8e9f5",
+      "icon": "∑",
+      "textLanguage": "English",
+      "edition": "2022–23 print order; edition details on PDF page 4",
+      "contentsVerified": true,
+      "pageCount": 148,
+      "chapters": [
+        {
+          "id": "mathematics-1-maharashtra-9:ch-1",
+          "title": "Sets",
+          "pdfPage": 11,
+          "printedPage": 1,
+          "endPage": 28
+        },
+        {
+          "id": "mathematics-1-maharashtra-9:ch-2",
+          "title": "Real Numbers",
+          "pdfPage": 29,
+          "printedPage": 19,
+          "endPage": 45
+        },
+        {
+          "id": "mathematics-1-maharashtra-9:ch-3",
+          "title": "Polynomials",
+          "pdfPage": 46,
+          "printedPage": 36,
+          "endPage": 66
+        },
+        {
+          "id": "mathematics-1-maharashtra-9:ch-4",
+          "title": "Ratio and Proportion",
+          "pdfPage": 67,
+          "printedPage": 57,
+          "endPage": 89
+        },
+        {
+          "id": "mathematics-1-maharashtra-9:ch-5",
+          "title": "Linear Equations in Two Variables",
+          "pdfPage": 90,
+          "printedPage": 80,
+          "endPage": 102
+        },
+        {
+          "id": "mathematics-1-maharashtra-9:ch-6",
+          "title": "Financial Planning",
+          "pdfPage": 103,
+          "printedPage": 93,
+          "endPage": 117
+        },
+        {
+          "id": "mathematics-1-maharashtra-9:ch-7",
+          "title": "Statistics",
+          "pdfPage": 118,
+          "printedPage": 108,
+          "endPage": 138
+        }
+      ]
+    },
+    {
+      "id": "mathematics-2-maharashtra-9",
+      "officialId": "903000609",
+      "file": "mathematics-2.pdf",
+      "title": "Mathematics Part 2",
+      "subject": "Mathematics",
+      "color": "#d8e9f5",
+      "icon": "△",
+      "textLanguage": "English",
+      "edition": "2022–23 print order; edition details on PDF page 4",
+      "contentsVerified": true,
+      "pageCount": 140,
+      "chapters": [
+        {
+          "id": "mathematics-2-maharashtra-9:ch-1",
+          "title": "Basic Concepts in Geometry",
+          "pdfPage": 11,
+          "printedPage": 1,
+          "endPage": 22
+        },
+        {
+          "id": "mathematics-2-maharashtra-9:ch-2",
+          "title": "Parallel Lines",
+          "pdfPage": 23,
+          "printedPage": 13,
+          "endPage": 33
+        },
+        {
+          "id": "mathematics-2-maharashtra-9:ch-3",
+          "title": "Triangles",
+          "pdfPage": 34,
+          "printedPage": 24,
+          "endPage": 60
+        },
+        {
+          "id": "mathematics-2-maharashtra-9:ch-4",
+          "title": "Constructions of Triangles",
+          "pdfPage": 61,
+          "printedPage": 51,
+          "endPage": 66
+        },
+        {
+          "id": "mathematics-2-maharashtra-9:ch-5",
+          "title": "Quadrilaterals",
+          "pdfPage": 67,
+          "printedPage": 57,
+          "endPage": 85
+        },
+        {
+          "id": "mathematics-2-maharashtra-9:ch-6",
+          "title": "Circle",
+          "pdfPage": 86,
+          "printedPage": 76,
+          "endPage": 97
+        },
+        {
+          "id": "mathematics-2-maharashtra-9:ch-7",
+          "title": "Co-ordinate Geometry",
+          "pdfPage": 98,
+          "printedPage": 88,
+          "endPage": 109
+        },
+        {
+          "id": "mathematics-2-maharashtra-9:ch-8",
+          "title": "Trigonometry",
+          "pdfPage": 110,
+          "printedPage": 100,
+          "endPage": 123
+        },
+        {
+          "id": "mathematics-2-maharashtra-9:ch-9",
+          "title": "Surface Area and Volume",
+          "pdfPage": 124,
+          "printedPage": 114,
+          "endPage": 133
+        }
+      ]
+    },
+    {
+      "id": "science-maharashtra-9",
+      "officialId": "903020456",
+      "file": "science-and-technology.pdf",
+      "title": "Science and Technology",
+      "subject": "Science",
+      "color": "#dcebcf",
+      "icon": "🔬",
+      "textLanguage": "English",
+      "edition": "First edition 2017; reprint 2022",
+      "contentsVerified": true,
+      "pageCount": 228,
+      "chapters": [
+        {
+          "id": "science-maharashtra-9:ch-1",
+          "title": "Laws of Motion",
+          "pdfPage": 11,
+          "printedPage": 1,
+          "endPage": 27
+        },
+        {
+          "id": "science-maharashtra-9:ch-2",
+          "title": "Work and Energy",
+          "pdfPage": 28,
+          "printedPage": 18,
+          "endPage": 39
+        },
+        {
+          "id": "science-maharashtra-9:ch-3",
+          "title": "Current Electricity",
+          "pdfPage": 40,
+          "printedPage": 30,
+          "endPage": 55
+        },
+        {
+          "id": "science-maharashtra-9:ch-4",
+          "title": "Measurement of Matter",
+          "pdfPage": 56,
+          "printedPage": 46,
+          "endPage": 67
+        },
+        {
+          "id": "science-maharashtra-9:ch-5",
+          "title": "Acids, Bases and Salts",
+          "pdfPage": 68,
+          "printedPage": 58,
+          "endPage": 84
+        },
+        {
+          "id": "science-maharashtra-9:ch-6",
+          "title": "Classification of Plants",
+          "pdfPage": 85,
+          "printedPage": 75,
+          "endPage": 90
+        },
+        {
+          "id": "science-maharashtra-9:ch-7",
+          "title": "Energy Flow in an Ecosystem",
+          "pdfPage": 91,
+          "printedPage": 81,
+          "endPage": 97
+        },
+        {
+          "id": "science-maharashtra-9:ch-8",
+          "title": "Useful and Harmful Microbes",
+          "pdfPage": 98,
+          "printedPage": 88,
+          "endPage": 105
+        },
+        {
+          "id": "science-maharashtra-9:ch-9",
+          "title": "Environmental Management",
+          "pdfPage": 106,
+          "printedPage": 96,
+          "endPage": 117
+        },
+        {
+          "id": "science-maharashtra-9:ch-10",
+          "title": "Information Communication Technology (ICT)",
+          "pdfPage": 118,
+          "printedPage": 108,
+          "endPage": 124
+        },
+        {
+          "id": "science-maharashtra-9:ch-11",
+          "title": "Reflection of Light",
+          "pdfPage": 125,
+          "printedPage": 115,
+          "endPage": 137
+        },
+        {
+          "id": "science-maharashtra-9:ch-12",
+          "title": "Study of Sound",
+          "pdfPage": 138,
+          "printedPage": 128,
+          "endPage": 147
+        },
+        {
+          "id": "science-maharashtra-9:ch-13",
+          "title": "Carbon: An Important Element",
+          "pdfPage": 148,
+          "printedPage": 138,
+          "endPage": 159
+        },
+        {
+          "id": "science-maharashtra-9:ch-14",
+          "title": "Substances in Common Use",
+          "pdfPage": 160,
+          "printedPage": 150,
+          "endPage": 172
+        },
+        {
+          "id": "science-maharashtra-9:ch-15",
+          "title": "Life Processes in Living Organisms",
+          "pdfPage": 173,
+          "printedPage": 163,
+          "endPage": 188
+        },
+        {
+          "id": "science-maharashtra-9:ch-16",
+          "title": "Heredity and Variation",
+          "pdfPage": 189,
+          "printedPage": 179,
+          "endPage": 203
+        },
+        {
+          "id": "science-maharashtra-9:ch-17",
+          "title": "Introduction to Biotechnology",
+          "pdfPage": 204,
+          "printedPage": 194,
+          "endPage": 218
+        },
+        {
+          "id": "science-maharashtra-9:ch-18",
+          "title": "Observing Space: Telescopes",
+          "pdfPage": 219,
+          "printedPage": 209,
+          "endPage": 226
+        }
+      ]
+    },
+    {
+      "id": "history-maharashtra-9",
+      "officialId": "903010491",
+      "file": "history-and-political-science.pdf",
+      "title": "History and Political Science",
+      "subject": "Social Science",
+      "color": "#f5dfc4",
+      "icon": "🏛",
+      "textLanguage": "English",
+      "edition": "First edition 2017; reprint September 2021",
+      "contentsVerified": true,
+      "pageCount": 108,
+      "chapters": [
+        {
+          "id": "history-maharashtra-9:ch-1",
+          "title": "Sources of History",
+          "pdfPage": 11,
+          "printedPage": 1,
+          "endPage": 14
+        },
+        {
+          "id": "history-maharashtra-9:ch-2",
+          "title": "India: Events after 1960",
+          "pdfPage": 15,
+          "printedPage": 5,
+          "endPage": 19
+        },
+        {
+          "id": "history-maharashtra-9:ch-3",
+          "title": "India’s Internal Challenges",
+          "pdfPage": 20,
+          "printedPage": 10,
+          "endPage": 24
+        },
+        {
+          "id": "history-maharashtra-9:ch-4",
+          "title": "Economic Development",
+          "pdfPage": 25,
+          "printedPage": 15,
+          "endPage": 32
+        },
+        {
+          "id": "history-maharashtra-9:ch-5",
+          "title": "Education",
+          "pdfPage": 33,
+          "printedPage": 23,
+          "endPage": 40
+        },
+        {
+          "id": "history-maharashtra-9:ch-6",
+          "title": "Empowerment of Women and Other Weaker Sections",
+          "pdfPage": 41,
+          "printedPage": 31,
+          "endPage": 46
+        },
+        {
+          "id": "history-maharashtra-9:ch-7",
+          "title": "Science and Technology",
+          "pdfPage": 47,
+          "printedPage": 37,
+          "endPage": 52
+        },
+        {
+          "id": "history-maharashtra-9:ch-8",
+          "title": "Industry and Trade",
+          "pdfPage": 53,
+          "printedPage": 43,
+          "endPage": 56
+        },
+        {
+          "id": "history-maharashtra-9:ch-9",
+          "title": "Changing Life: 1",
+          "pdfPage": 57,
+          "printedPage": 47,
+          "endPage": 61
+        },
+        {
+          "id": "history-maharashtra-9:ch-10",
+          "title": "Changing Life: 2",
+          "pdfPage": 62,
+          "printedPage": 52,
+          "endPage": 64
+        },
+        {
+          "id": "history-maharashtra-9:ch-11",
+          "title": "Post World War Political Developments",
+          "pdfPage": 67,
+          "printedPage": 57,
+          "endPage": 74
+        },
+        {
+          "id": "history-maharashtra-9:ch-12",
+          "title": "India’s Foreign Policy",
+          "pdfPage": 75,
+          "printedPage": 65,
+          "endPage": 81
+        },
+        {
+          "id": "history-maharashtra-9:ch-13",
+          "title": "India’s Defence System",
+          "pdfPage": 82,
+          "printedPage": 72,
+          "endPage": 86
+        },
+        {
+          "id": "history-maharashtra-9:ch-14",
+          "title": "The United Nations",
+          "pdfPage": 87,
+          "printedPage": 77,
+          "endPage": 93
+        },
+        {
+          "id": "history-maharashtra-9:ch-15",
+          "title": "India and Other Countries",
+          "pdfPage": 94,
+          "printedPage": 84,
+          "endPage": 100
+        },
+        {
+          "id": "history-maharashtra-9:ch-16",
+          "title": "International Problems",
+          "pdfPage": 101,
+          "printedPage": 91,
+          "endPage": 106
+        }
+      ]
+    },
+    {
+      "id": "geography-maharashtra-9",
+      "officialId": "903020011",
+      "file": "geography.pdf",
+      "title": "Geography",
+      "subject": "Social Science",
+      "color": "#d8ecdc",
+      "icon": "🌍",
+      "textLanguage": "English",
+      "edition": "Edition details on scanned PDF page 4",
+      "contentsVerified": true,
+      "pageCount": 116,
+      "chapters": [
+        {
+          "id": "geography-maharashtra-9:ch-1",
+          "title": "Distributional Maps",
+          "pdfPage": 11,
+          "printedPage": 1,
+          "endPage": 18
+        },
+        {
+          "id": "geography-maharashtra-9:ch-2",
+          "title": "Endogenetic Movements",
+          "pdfPage": 19,
+          "printedPage": 9,
+          "endPage": 32
+        },
+        {
+          "id": "geography-maharashtra-9:ch-3",
+          "title": "Exogenetic Processes Part 1",
+          "pdfPage": 33,
+          "printedPage": 23,
+          "endPage": 39
+        },
+        {
+          "id": "geography-maharashtra-9:ch-4",
+          "title": "Exogenetic Processes Part 2",
+          "pdfPage": 40,
+          "printedPage": 30,
+          "endPage": 50
+        },
+        {
+          "id": "geography-maharashtra-9:ch-5",
+          "title": "Precipitation",
+          "pdfPage": 51,
+          "printedPage": 41,
+          "endPage": 59
+        },
+        {
+          "id": "geography-maharashtra-9:ch-6",
+          "title": "The Properties of Sea Water",
+          "pdfPage": 60,
+          "printedPage": 50,
+          "endPage": 66
+        },
+        {
+          "id": "geography-maharashtra-9:ch-7",
+          "title": "International Date Line",
+          "pdfPage": 67,
+          "printedPage": 57,
+          "endPage": 73
+        },
+        {
+          "id": "geography-maharashtra-9:ch-8",
+          "title": "Introduction to Economics",
+          "pdfPage": 74,
+          "printedPage": 64,
+          "endPage": 76
+        },
+        {
+          "id": "geography-maharashtra-9:ch-9",
+          "title": "Trade",
+          "pdfPage": 77,
+          "printedPage": 67,
+          "endPage": 84
+        },
+        {
+          "id": "geography-maharashtra-9:ch-10",
+          "title": "Urbanisation",
+          "pdfPage": 85,
+          "printedPage": 75,
+          "endPage": 91
+        },
+        {
+          "id": "geography-maharashtra-9:ch-11",
+          "title": "Transport and Communication",
+          "pdfPage": 92,
+          "printedPage": 82,
+          "endPage": 97
+        },
+        {
+          "id": "geography-maharashtra-9:ch-12",
+          "title": "Tourism",
+          "pdfPage": 98,
+          "printedPage": 88,
+          "endPage": 106
+        }
+      ]
+    },
+    {
+      "id": "english-maharashtra-9",
+      "officialId": "903030024",
+      "file": "english-kumarbharati.pdf",
+      "title": "English Kumarbharati",
+      "subject": "English",
+      "color": "#f2dce8",
+      "icon": "📖",
+      "textLanguage": "English",
+      "edition": "First edition 2017; reprint 2022",
+      "contentsVerified": true,
+      "pageCount": 132,
+      "chapters": [
+        {
+          "id": "english-maharashtra-9:ch-1",
+          "title": "Let’s Begin",
+          "pdfPage": 11,
+          "printedPage": 1,
+          "endPage": 11
+        },
+        {
+          "id": "english-maharashtra-9:ch-2",
+          "title": "1.1 Life",
+          "pdfPage": 12,
+          "printedPage": 2,
+          "endPage": 14
+        },
+        {
+          "id": "english-maharashtra-9:ch-3",
+          "title": "1.2 A Synopsis: The Swiss Family Robinson",
+          "pdfPage": 15,
+          "printedPage": 5,
+          "endPage": 21
+        },
+        {
+          "id": "english-maharashtra-9:ch-4",
+          "title": "1.3 Have You Ever Seen…?",
+          "pdfPage": 22,
+          "printedPage": 12,
+          "endPage": 24
+        },
+        {
+          "id": "english-maharashtra-9:ch-5",
+          "title": "1.4 Have You Thought of the Verb “Have”…?",
+          "pdfPage": 25,
+          "printedPage": 15,
+          "endPage": 26
+        },
+        {
+          "id": "english-maharashtra-9:ch-6",
+          "title": "1.5 The Necklace",
+          "pdfPage": 27,
+          "printedPage": 17,
+          "endPage": 36
+        },
+        {
+          "id": "english-maharashtra-9:ch-7",
+          "title": "2.1 Invictus",
+          "pdfPage": 37,
+          "printedPage": 27,
+          "endPage": 39
+        },
+        {
+          "id": "english-maharashtra-9:ch-8",
+          "title": "2.2 A True Story of Sea Turtles",
+          "pdfPage": 40,
+          "printedPage": 30,
+          "endPage": 45
+        },
+        {
+          "id": "english-maharashtra-9:ch-9",
+          "title": "2.3 Somebody’s Mother",
+          "pdfPage": 46,
+          "printedPage": 36,
+          "endPage": 48
+        },
+        {
+          "id": "english-maharashtra-9:ch-10",
+          "title": "2.4 The Fall of Troy",
+          "pdfPage": 49,
+          "printedPage": 39,
+          "endPage": 58
+        },
+        {
+          "id": "english-maharashtra-9:ch-11",
+          "title": "2.5 Autumn",
+          "pdfPage": 59,
+          "printedPage": 49,
+          "endPage": 61
+        },
+        {
+          "id": "english-maharashtra-9:ch-12",
+          "title": "2.6 The Past in the Present",
+          "pdfPage": 62,
+          "printedPage": 52,
+          "endPage": 68
+        },
+        {
+          "id": "english-maharashtra-9:ch-13",
+          "title": "3.1 Silver",
+          "pdfPage": 69,
+          "printedPage": 59,
+          "endPage": 70
+        },
+        {
+          "id": "english-maharashtra-9:ch-14",
+          "title": "3.2 Reading Works of Art",
+          "pdfPage": 71,
+          "printedPage": 61,
+          "endPage": 77
+        },
+        {
+          "id": "english-maharashtra-9:ch-15",
+          "title": "3.3 The Road Not Taken",
+          "pdfPage": 78,
+          "printedPage": 68,
+          "endPage": 81
+        },
+        {
+          "id": "english-maharashtra-9:ch-16",
+          "title": "3.4 How the First Letter Was Written",
+          "pdfPage": 82,
+          "printedPage": 72,
+          "endPage": 89
+        },
+        {
+          "id": "english-maharashtra-9:ch-17",
+          "title": "4.1 Please Listen!",
+          "pdfPage": 90,
+          "printedPage": 80,
+          "endPage": 93
+        },
+        {
+          "id": "english-maharashtra-9:ch-18",
+          "title": "4.2 The Storyteller",
+          "pdfPage": 94,
+          "printedPage": 84,
+          "endPage": 102
+        },
+        {
+          "id": "english-maharashtra-9:ch-19",
+          "title": "4.3 Intellectual Rubbish",
+          "pdfPage": 103,
+          "printedPage": 93,
+          "endPage": 109
+        },
+        {
+          "id": "english-maharashtra-9:ch-20",
+          "title": "4.4 My Financial Career",
+          "pdfPage": 110,
+          "printedPage": 100,
+          "endPage": 114
+        },
+        {
+          "id": "english-maharashtra-9:ch-21",
+          "title": "4.5 Tansen",
+          "pdfPage": 115,
+          "printedPage": 105,
+          "endPage": 118
+        },
+        {
+          "id": "english-maharashtra-9:ch-22",
+          "title": "Language Study",
+          "pdfPage": 119,
+          "printedPage": 109,
+          "endPage": 130
+        }
+      ]
+    },
+    {
+      "id": "marathi-maharashtra-9",
+      "officialId": "901000616",
+      "file": "marathi-aksharbharti.pdf",
+      "title": "Marathi Aksharbharti",
+      "subject": "Marathi",
+      "color": "#f5e8bf",
+      "icon": "अ",
+      "textLanguage": "Marathi",
+      "languageCourse": true,
+      "edition": "First edition 2017; reprint 2022",
+      "contentsVerified": true,
+      "pageCount": 92,
+      "chapters": [
+        {
+          "id": "marathi-maharashtra-9:ch-1",
+          "title": "सर्वात्मका शिवसुंदरा",
+          "pdfPage": 11,
+          "printedPage": 1,
+          "endPage": 11
+        },
+        {
+          "id": "marathi-maharashtra-9:ch-2",
+          "title": "संतवाणी: भेटीलागी जीवा",
+          "pdfPage": 12,
+          "printedPage": 2,
+          "endPage": 13
+        },
+        {
+          "id": "marathi-maharashtra-9:ch-3",
+          "title": "संतवाणी: संतकृपा झाली",
+          "pdfPage": 14,
+          "printedPage": 4,
+          "endPage": 15
+        },
+        {
+          "id": "marathi-maharashtra-9:ch-4",
+          "title": "बेटा, मी ऐकतो आहे!",
+          "pdfPage": 16,
+          "printedPage": 6,
+          "endPage": 21
+        },
+        {
+          "id": "marathi-maharashtra-9:ch-5",
+          "title": "जी. आय. पी. रेल्वे",
+          "pdfPage": 22,
+          "printedPage": 12,
+          "endPage": 24
+        },
+        {
+          "id": "marathi-maharashtra-9:ch-6",
+          "title": "काझीरंगा (स्थूलवाचन)",
+          "pdfPage": 25,
+          "printedPage": 15,
+          "endPage": 27
+        },
+        {
+          "id": "marathi-maharashtra-9:ch-7",
+          "title": "व्यायामाचे महत्त्व",
+          "pdfPage": 28,
+          "printedPage": 18,
+          "endPage": 29
+        },
+        {
+          "id": "marathi-maharashtra-9:ch-8",
+          "title": "ऑलिंपिक वर्तुळांचा गोफ",
+          "pdfPage": 30,
+          "printedPage": 20,
+          "endPage": 32
+        },
+        {
+          "id": "marathi-maharashtra-9:ch-9",
+          "title": "दिव्याच्या शोधामागचे दिव्य",
+          "pdfPage": 33,
+          "printedPage": 23,
+          "endPage": 36
+        },
+        {
+          "id": "marathi-maharashtra-9:ch-10",
+          "title": "सखू आजी",
+          "pdfPage": 37,
+          "printedPage": 27,
+          "endPage": 40
+        },
+        {
+          "id": "marathi-maharashtra-9:ch-11",
+          "title": "हास्यचित्रांतली मुलं (स्थूलवाचन)",
+          "pdfPage": 41,
+          "printedPage": 31,
+          "endPage": 44
+        },
+        {
+          "id": "marathi-maharashtra-9:ch-12",
+          "title": "उजाड उघडे माळरानही",
+          "pdfPage": 45,
+          "printedPage": 35,
+          "endPage": 46
+        },
+        {
+          "id": "marathi-maharashtra-9:ch-13",
+          "title": "कुलूप",
+          "pdfPage": 47,
+          "printedPage": 37,
+          "endPage": 49
+        },
+        {
+          "id": "marathi-maharashtra-9:ch-14",
+          "title": "आभाळातल्या पाऊलवाटा",
+          "pdfPage": 50,
+          "printedPage": 40,
+          "endPage": 52
+        },
+        {
+          "id": "marathi-maharashtra-9:ch-15",
+          "title": "पुन्हा एकदा",
+          "pdfPage": 53,
+          "printedPage": 43,
+          "endPage": 54
+        },
+        {
+          "id": "marathi-maharashtra-9:ch-16",
+          "title": "व्हेनिस (स्थूलवाचन)",
+          "pdfPage": 55,
+          "printedPage": 45,
+          "endPage": 56
+        },
+        {
+          "id": "marathi-maharashtra-9:ch-17",
+          "title": "तिफन",
+          "pdfPage": 57,
+          "printedPage": 47,
+          "endPage": 58
+        },
+        {
+          "id": "marathi-maharashtra-9:ch-18",
+          "title": "ते जीवनदायी झाड",
+          "pdfPage": 59,
+          "printedPage": 49,
+          "endPage": 61
+        },
+        {
+          "id": "marathi-maharashtra-9:ch-19",
+          "title": "माझे शिक्षक व संस्कार",
+          "pdfPage": 62,
+          "printedPage": 52,
+          "endPage": 64
+        },
+        {
+          "id": "marathi-maharashtra-9:ch-20",
+          "title": "शब्दांचा खेळ",
+          "pdfPage": 65,
+          "printedPage": 55,
+          "endPage": 67
+        },
+        {
+          "id": "marathi-maharashtra-9:ch-21",
+          "title": "विश्वकोश (स्थूलवाचन)",
+          "pdfPage": 68,
+          "printedPage": 58,
+          "endPage": 72
+        },
+        {
+          "id": "marathi-maharashtra-9:ch-22",
+          "title": "उपयोजित लेखन",
+          "pdfPage": 73,
+          "printedPage": 63,
+          "endPage": 90
+        }
+      ]
+    },
+    {
+      "id": "hindi-maharashtra-9",
+      "officialId": "902030027",
+      "file": "hindi-lokbharati.pdf",
+      "title": "Hindi Lokbharati",
+      "subject": "Hindi",
+      "color": "#e9dff2",
+      "icon": "क",
+      "textLanguage": "Hindi",
+      "languageCourse": true,
+      "edition": "First edition 2017; reprint 2022",
+      "contentsVerified": true,
+      "pageCount": 100,
+      "chapters": [
+        {
+          "id": "hindi-maharashtra-9:ch-1",
+          "title": "चाँदनी रात",
+          "pdfPage": 11,
+          "printedPage": 1,
+          "endPage": 13
+        },
+        {
+          "id": "hindi-maharashtra-9:ch-2",
+          "title": "बिल्ली का बिलुंगड़ा",
+          "pdfPage": 14,
+          "printedPage": 4,
+          "endPage": 17
+        },
+        {
+          "id": "hindi-maharashtra-9:ch-3",
+          "title": "कबीर (पूरक पठन)",
+          "pdfPage": 18,
+          "printedPage": 8,
+          "endPage": 21
+        },
+        {
+          "id": "hindi-maharashtra-9:ch-4",
+          "title": "किताबें",
+          "pdfPage": 22,
+          "printedPage": 12,
+          "endPage": 24
+        },
+        {
+          "id": "hindi-maharashtra-9:ch-5",
+          "title": "जूलिया",
+          "pdfPage": 25,
+          "printedPage": 15,
+          "endPage": 28
+        },
+        {
+          "id": "hindi-maharashtra-9:ch-6",
+          "title": "ऐ सखि! (पूरक पठन)",
+          "pdfPage": 29,
+          "printedPage": 19,
+          "endPage": 30
+        },
+        {
+          "id": "hindi-maharashtra-9:ch-7",
+          "title": "डॉक्टर का अपहरण",
+          "pdfPage": 31,
+          "printedPage": 21,
+          "endPage": 35
+        },
+        {
+          "id": "hindi-maharashtra-9:ch-8",
+          "title": "वीरभूमि पर कुछ दिन",
+          "pdfPage": 36,
+          "printedPage": 26,
+          "endPage": 41
+        },
+        {
+          "id": "hindi-maharashtra-9:ch-9",
+          "title": "वरदान माँगूँगा नहीं",
+          "pdfPage": 42,
+          "printedPage": 32,
+          "endPage": 43
+        },
+        {
+          "id": "hindi-maharashtra-9:ch-10",
+          "title": "रात का चौकीदार (पूरक पठन)",
+          "pdfPage": 44,
+          "printedPage": 34,
+          "endPage": 46
+        },
+        {
+          "id": "hindi-maharashtra-9:ch-11",
+          "title": "निर्माणों के पावन युग में",
+          "pdfPage": 47,
+          "printedPage": 37,
+          "endPage": 48
+        },
+        {
+          "id": "hindi-maharashtra-9:ch-12",
+          "title": "कह कविराय",
+          "pdfPage": 49,
+          "printedPage": 39,
+          "endPage": 51
+        },
+        {
+          "id": "hindi-maharashtra-9:ch-13",
+          "title": "जंगल (पूरक पठन)",
+          "pdfPage": 52,
+          "printedPage": 42,
+          "endPage": 56
+        },
+        {
+          "id": "hindi-maharashtra-9:ch-14",
+          "title": "इनाम",
+          "pdfPage": 57,
+          "printedPage": 47,
+          "endPage": 62
+        },
+        {
+          "id": "hindi-maharashtra-9:ch-15",
+          "title": "सिंधु का जल",
+          "pdfPage": 63,
+          "printedPage": 53,
+          "endPage": 65
+        },
+        {
+          "id": "hindi-maharashtra-9:ch-16",
+          "title": "अतीत के पत्र",
+          "pdfPage": 66,
+          "printedPage": 56,
+          "endPage": 70
+        },
+        {
+          "id": "hindi-maharashtra-9:ch-17",
+          "title": "निसर्ग वैभव (पूरक पठन)",
+          "pdfPage": 71,
+          "printedPage": 61,
+          "endPage": 73
+        },
+        {
+          "id": "hindi-maharashtra-9:ch-18",
+          "title": "शिष्टाचार",
+          "pdfPage": 74,
+          "printedPage": 64,
+          "endPage": 79
+        },
+        {
+          "id": "hindi-maharashtra-9:ch-19",
+          "title": "उड़ान",
+          "pdfPage": 80,
+          "printedPage": 70,
+          "endPage": 81
+        },
+        {
+          "id": "hindi-maharashtra-9:ch-20",
+          "title": "मेरे पिता जी (पूरक पठन)",
+          "pdfPage": 82,
+          "printedPage": 72,
+          "endPage": 86
+        },
+        {
+          "id": "hindi-maharashtra-9:ch-21",
+          "title": "अपराजेय",
+          "pdfPage": 87,
+          "printedPage": 77,
+          "endPage": 91
+        },
+        {
+          "id": "hindi-maharashtra-9:ch-22",
+          "title": "स्वतंत्रता गान",
+          "pdfPage": 92,
+          "printedPage": 82,
+          "endPage": 93
+        },
+        {
+          "id": "hindi-maharashtra-9:ch-23",
+          "title": "रचना एवं व्याकरण विभाग",
+          "pdfPage": 94,
+          "printedPage": 84,
+          "endPage": 98
+        }
+      ]
+    },
+    {
+      "id": "defence-maharashtra-9",
+      "officialId": "903000611",
+      "file": "defence-studies.pdf",
+      "title": "Defence Studies",
+      "subject": "Defence Studies",
+      "tutorId": "priyanka",
+      "category": "Additional subjects",
+      "color": "#e0e8d2",
+      "icon": "🛡",
+      "textLanguage": "English",
+      "edition": "Edition details on scanned PDF page 4",
+      "contentsVerified": true,
+      "pageCount": 66,
+      "chapters": [
+        {
+          "id": "defence-maharashtra-9:ch-1",
+          "title": "National Security",
+          "pdfPage": 12,
+          "printedPage": 1,
+          "endPage": 17
+        },
+        {
+          "id": "defence-maharashtra-9:ch-2",
+          "title": "Challenges to National Security (External)",
+          "pdfPage": 18,
+          "printedPage": 7,
+          "endPage": 23
+        },
+        {
+          "id": "defence-maharashtra-9:ch-3",
+          "title": "India’s Defence System",
+          "pdfPage": 24,
+          "printedPage": 13,
+          "endPage": 29
+        },
+        {
+          "id": "defence-maharashtra-9:ch-4",
+          "title": "Indian Army",
+          "pdfPage": 30,
+          "printedPage": 19,
+          "endPage": 36
+        },
+        {
+          "id": "defence-maharashtra-9:ch-5",
+          "title": "Indian Navy",
+          "pdfPage": 37,
+          "printedPage": 26,
+          "endPage": 42
+        },
+        {
+          "id": "defence-maharashtra-9:ch-6",
+          "title": "Indian Air Force",
+          "pdfPage": 43,
+          "printedPage": 32,
+          "endPage": 51
+        },
+        {
+          "id": "defence-maharashtra-9:ch-7",
+          "title": "Paramilitary Forces",
+          "pdfPage": 52,
+          "printedPage": 41,
+          "endPage": 57
+        },
+        {
+          "id": "defence-maharashtra-9:ch-8",
+          "title": "Police Organisation",
+          "pdfPage": 58,
+          "printedPage": 47,
+          "endPage": 61
+        },
+        {
+          "id": "defence-maharashtra-9:ch-9",
+          "title": "Career Opportunities in Defence Services",
+          "pdfPage": 62,
+          "printedPage": 51,
+          "endPage": 63
+        }
+      ]
+    },
+    {
+      "id": "self-development-maharashtra-9",
+      "officialId": "903000610",
+      "file": "self-development-and-art-appreciation.pdf",
+      "title": "Self Development and Art Appreciation",
+      "subject": "Self Development",
+      "tutorId": "priyanka",
+      "category": "Additional subjects",
+      "color": "#f1dfdf",
+      "icon": "🎨",
+      "textLanguage": "English",
+      "edition": "First edition 2017; reprint 2022",
+      "contentsVerified": true,
+      "pageCount": 128,
+      "chapters": [
+        {
+          "id": "self-development-maharashtra-9:ch-1",
+          "title": "My Identity",
+          "pdfPage": 14,
+          "printedPage": 1,
+          "endPage": 26
+        },
+        {
+          "id": "self-development-maharashtra-9:ch-2",
+          "title": "Growing Up",
+          "pdfPage": 27,
+          "printedPage": 14,
+          "endPage": 34
+        },
+        {
+          "id": "self-development-maharashtra-9:ch-3",
+          "title": "Values",
+          "pdfPage": 35,
+          "printedPage": 22,
+          "endPage": 43
+        },
+        {
+          "id": "self-development-maharashtra-9:ch-4",
+          "title": "Social Leadership",
+          "pdfPage": 44,
+          "printedPage": 31,
+          "endPage": 54
+        },
+        {
+          "id": "self-development-maharashtra-9:ch-5",
+          "title": "Art Appreciation: Visual Arts",
+          "pdfPage": 55,
+          "printedPage": 42,
+          "endPage": 70
+        },
+        {
+          "id": "self-development-maharashtra-9:ch-6",
+          "title": "Conflict Resolution",
+          "pdfPage": 71,
+          "printedPage": 58,
+          "endPage": 85
+        },
+        {
+          "id": "self-development-maharashtra-9:ch-7",
+          "title": "Growth Mindset",
+          "pdfPage": 86,
+          "printedPage": 73,
+          "endPage": 95
+        },
+        {
+          "id": "self-development-maharashtra-9:ch-8",
+          "title": "Careers",
+          "pdfPage": 96,
+          "printedPage": 83,
+          "endPage": 106
+        },
+        {
+          "id": "self-development-maharashtra-9:ch-9",
+          "title": "Art Appreciation: Performing Arts",
+          "pdfPage": 107,
+          "printedPage": 94,
+          "endPage": 126
+        }
+      ]
+    },
+    {
+      "id": "water-security-maharashtra-9",
+      "officialId": "903000681",
+      "file": "water-security.pdf",
+      "title": "Water Security",
+      "subject": "Water Security",
+      "tutorId": "pooja",
+      "category": "Additional subjects",
+      "color": "#d6edf4",
+      "icon": "💧",
+      "textLanguage": "English",
+      "edition": "First edition 2020; reprint 2022",
+      "contentsVerified": true,
+      "pageCount": 88,
+      "chapters": [
+        {
+          "id": "water-security-maharashtra-9:ch-1",
+          "title": "Water Cycle",
+          "pdfPage": 11,
+          "printedPage": 1,
+          "endPage": 16
+        },
+        {
+          "id": "water-security-maharashtra-9:ch-2",
+          "title": "River System",
+          "pdfPage": 17,
+          "printedPage": 7,
+          "endPage": 22
+        },
+        {
+          "id": "water-security-maharashtra-9:ch-3",
+          "title": "Watershed Area and Water Types",
+          "pdfPage": 23,
+          "printedPage": 13,
+          "endPage": 32
+        },
+        {
+          "id": "water-security-maharashtra-9:ch-4",
+          "title": "Soil and Rock Type",
+          "pdfPage": 33,
+          "printedPage": 23,
+          "endPage": 35
+        },
+        {
+          "id": "water-security-maharashtra-9:ch-5",
+          "title": "Water Structures: Wells and Lakes",
+          "pdfPage": 36,
+          "printedPage": 26,
+          "endPage": 40
+        },
+        {
+          "id": "water-security-maharashtra-9:ch-6",
+          "title": "Concept of Water Conservation",
+          "pdfPage": 41,
+          "printedPage": 31,
+          "endPage": 45
+        },
+        {
+          "id": "water-security-maharashtra-9:ch-7",
+          "title": "Catchment/Watershed Treatment",
+          "pdfPage": 46,
+          "printedPage": 36,
+          "endPage": 50
+        },
+        {
+          "id": "water-security-maharashtra-9:ch-8",
+          "title": "Water Recharge",
+          "pdfPage": 51,
+          "printedPage": 41,
+          "endPage": 56
+        },
+        {
+          "id": "water-security-maharashtra-9:ch-9",
+          "title": "Water Is the Basis of Life",
+          "pdfPage": 57,
+          "printedPage": 47,
+          "endPage": 58
+        },
+        {
+          "id": "water-security-maharashtra-9:ch-10",
+          "title": "Our Water Consumption",
+          "pdfPage": 59,
+          "printedPage": 49,
+          "endPage": 61
+        },
+        {
+          "id": "water-security-maharashtra-9:ch-11",
+          "title": "The Journey of Water: Dam to House",
+          "pdfPage": 62,
+          "printedPage": 52,
+          "endPage": 65
+        },
+        {
+          "id": "water-security-maharashtra-9:ch-12",
+          "title": "What Is Water Management?",
+          "pdfPage": 66,
+          "printedPage": 56,
+          "endPage": 70
+        },
+        {
+          "id": "water-security-maharashtra-9:ch-13",
+          "title": "Water Quality and Criteria",
+          "pdfPage": 71,
+          "printedPage": 61,
+          "endPage": 77
+        },
+        {
+          "id": "water-security-maharashtra-9:ch-14",
+          "title": "How to Maintain the Quality of Water",
+          "pdfPage": 78,
+          "printedPage": 68,
+          "endPage": 80
+        },
+        {
+          "id": "water-security-maharashtra-9:ch-15",
+          "title": "Water Pollution: Causes, Effects and Remedies",
+          "pdfPage": 81,
+          "printedPage": 71,
+          "endPage": 86
+        }
+      ]
+    }
+  ]
+}

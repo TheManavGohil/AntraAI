@@ -1,0 +1,51 @@
+{
+  "name": "antraai",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "scripts": {
+    "dev": "node --env-file-if-exists=.env server/index.mjs",
+    "build": "vite build",
+    "start": "NODE_ENV=production node --env-file-if-exists=.env server/index.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "test:e2e": "npm run build && playwright test",
+    "setup": "node scripts/setup.mjs",
+    "books:import": "node --env-file-if-exists=.env scripts/import-books.mjs",
+    "books:download": "node --env-file-if-exists=.env scripts/download-books.mjs",
+    "books:ocr": "node --env-file-if-exists=.env scripts/ocr-book.mjs",
+    "check:ai": "node --env-file-if-exists=.env scripts/check-ai.mjs",
+    "check:voice": "node --env-file-if-exists=.env scripts/check-voice.mjs",
+    "check:smtp": "node --env-file-if-exists=.env scripts/check-smtp.mjs",
+    "check:scenes": "node --env-file-if-exists=.env scripts/check-scenes.mjs",
+    "chapters:prepare": "node --env-file-if-exists=.env scripts/prepare-chapter.mjs",
+    "check:recording": "npm run build && node scripts/check-chapter-video.mjs"
+  },
+  "dependencies": {
+    "@fontsource/bricolage-grotesque": "^5.2.0",
+    "@fontsource/dm-sans": "^6.0.2",
+    "@fontsource/kalam": "^5.2.0",
+    "@fontsource/noto-sans-devanagari": "^6.0.1",
+    "express": "^5.1.0",
+    "express-rate-limit": "^8.0.0",
+    "helmet": "^8.1.0",
+    "lucide-react": "^0.468.0",
+    "nodemailer": "^11.4.1",
+    "openai": "^6.0.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "react-router-dom": "^7.0.0",
+    "tesseract.js": "^6.0.1",
+    "zod": "^4.0.0"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.66.1",
+    "@vitejs/plugin-react": "^5.0.0",
+    "ffmpeg-static": "^5.3.0",
+    "prettier": "^3.10.3",
+    "vite": "^7.0.0"
+  }
+}

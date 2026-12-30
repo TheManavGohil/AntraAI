@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "assets": [
+    {
+      "id": "everyday-mirror",
+      "type": "original-vector-illustration",
+      "component": "src/teaching/EverydayMirror.jsx",
+      "provenance": "Created in this project",
+      "purpose": "Introduce a familiar plane-mirror situation",
+      "factualAuthority": false,
+      "review": "Illustrative only; optical constructions use deterministic diagram templates"
+    },
+    {
+      "id": "plane-reflection",
+      "type": "calculated-diagram",
+      "component": "src/teaching/DiagramScene.jsx",
+      "geometry": "shared/teaching.mjs",
+      "provenance": "Created in this project",
+      "purpose": "Compare incidence and reflection angles measured from the normal",
+      "factualAuthority": false,
+      "review": "Symmetry and angle calculations covered by automated tests; source support checked per lesson"
+    }
+  ]
+}

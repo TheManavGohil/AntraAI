@@ -1,0 +1,18 @@
+.lecture-render {
+  background: #faf7f0;
+  color: #202a36;
+  font-family: "DM Sans", "Noto Sans Devanagari", sans-serif;
+}
+.lecture-render > header {
+  background: #1e3875;
+  color: #fffdf8;
+}
+.lecture-render h1 {
+  color: #1e3875;
+}
+.lecture-render-notes p {
+  font-family: "DM Sans", "Noto Sans Devanagari", sans-serif;
+}
+.lecture-render > footer {
+  color: #596272;
+}
