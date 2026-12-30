@@ -1,0 +1,84 @@
+{
+  "recoveredOn": "2026-12-30",
+  "method": "Saved official download metadata plus exact chapter manifests from verified local indexes. No textbook content or chapter ranges were inferred.",
+  "manifestSha256": "261431c19d13ee30cc992ee3280c7f63ebd844cc8a1ac87835452aceb12040a5",
+  "books": [
+    {
+      "id": "mathematics-1-maharashtra-9",
+      "sourceUrl": "https://ebooks.ebalbharati.in/pdfs/903000608.pdf",
+      "sha256": "798d2f27d45d2ccda3694005c2ed60bc0b413b8b299f3a5d4ade7c5867094896",
+      "chapters": 7,
+      "chapterMappingsMatch": true
+    },
+    {
+      "id": "mathematics-2-maharashtra-9",
+      "sourceUrl": "https://ebooks.ebalbharati.in/pdfs/903000609.pdf",
+      "sha256": "adc9c6bc0bb0c3a12dedbf1e4985781d4eae8d6f15ae288cd51331341e505cd8",
+      "chapters": 9,
+      "chapterMappingsMatch": true
+    },
+    {
+      "id": "science-maharashtra-9",
+      "sourceUrl": "https://ebooks.ebalbharati.in/pdfs/903020456.pdf",
+      "sha256": "aeb3b91cc4c3691d636c4dfe0cea9397e78102c379c849d8c0fa3afb44f1f6a5",
+      "chapters": 18,
+      "chapterMappingsMatch": true
+    },
+    {
+      "id": "history-maharashtra-9",
+      "sourceUrl": "https://ebooks.ebalbharati.in/pdfs/903010491.pdf",
+      "sha256": "ffe33d4f363fe93613fdcb954920072ab2a100b1eaee5eacc4b283e7b589eec5",
+      "chapters": 16,
+      "chapterMappingsMatch": true
+    },
+    {
+      "id": "geography-maharashtra-9",
+      "sourceUrl": "https://ebooks.ebalbharati.in/pdfs/903020011.pdf",
+      "sha256": "c2f78f9f393e219b4fa6ef96dcc7e968f2cc307713f49381ed9d6582c28dc739",
+      "chapters": 12,
+      "chapterMappingsMatch": true
+    },
+    {
+      "id": "english-maharashtra-9",
+      "sourceUrl": "https://ebooks.ebalbharati.in/pdfs/903030024.pdf",
+      "sha256": "282e3dd84d4cff85b683441e5f7c934b343a6bf87b97dd088bfefff19b0a004f",
+      "chapters": 22,
+      "chapterMappingsMatch": true
+    },
+    {
+      "id": "marathi-maharashtra-9",
+      "sourceUrl": "https://ebooks.ebalbharati.in/pdfs/901000616.pdf",
+      "sha256": "866b35f553b24b1d8080c355b125abed247e23f880f50c49cf0af63f69dfb8b9",
+      "chapters": 22,
+      "chapterMappingsMatch": true
+    },
+    {
+      "id": "hindi-maharashtra-9",
+      "sourceUrl": "https://ebooks.ebalbharati.in/pdfs/902030027.pdf",
+      "sha256": "e47f62b1edfd3cdc13ec6d8139d6ea6e98ac3a9911ffc990ad0312ba9f0428e2",
+      "chapters": 23,
+      "chapterMappingsMatch": true
+    },
+    {
+      "id": "defence-maharashtra-9",
+      "sourceUrl": "https://ebooks.ebalbharati.in/pdfs/903000611.pdf",
+      "sha256": "c90bcbf0bf36c8a56936a643c2755ef263650c6e775c4cd25d1977c986fc8d14",
+      "chapters": 9,
+      "chapterMappingsMatch": true
+    },
+    {
+      "id": "self-development-maharashtra-9",
+      "sourceUrl": "https://ebooks.ebalbharati.in/pdfs/903000610.pdf",
+      "sha256": "3fae71f26e6767d652e5a586258815ef5099a1b2e294e44e25fd8f19523933a6",
+      "chapters": 9,
+      "chapterMappingsMatch": true
+    },
+    {
+      "id": "water-security-maharashtra-9",
+      "sourceUrl": "https://ebooks.ebalbharati.in/pdfs/903000681.pdf",
+      "sha256": "1d57a274d8a0d2eca6e9dbb0abbae2e1039111dc42ec0861435e63d7986b4f9d",
+      "chapters": 15,
+      "chapterMappingsMatch": true
+    }
+  ]
+}
