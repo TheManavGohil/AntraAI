@@ -20,3 +20,9 @@ playwright-report/
 *.pem
 *.key
 .DS_Store
+
+# Deployment secrets and private recovery material
+deploy/*.env
+*.age
+*.agekey
+*.dump

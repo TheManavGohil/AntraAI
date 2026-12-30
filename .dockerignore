@@ -12,3 +12,7 @@ playwright-report
 public/reference
 docs
 *.log
+
+ebook
+deploy/*.env
+*.age

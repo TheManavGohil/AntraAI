@@ -1,0 +1,124 @@
+name: antraai
+x-app: &app
+  image: ${ANTRAAI_IMAGE:-antraai:local}
+  build:
+    context: .
+    target: runtime
+  env_file: ${ANTRAAI_ENV_FILE:-deploy/production.env}
+  environment: &app-env
+    NODE_ENV: production
+    HOST: 0.0.0.0
+    PORT: 3000
+    DATA_ROOT: /state
+    DATABASE_URL: postgresql://antraai:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}@db:5432/antraai
+    AUTH_MODE: ${AUTH_MODE:-invite-password}
+    TRUST_PROXY_HOPS: 1
+    REQUIRE_TEXTBOOKS: "true"
+  volumes:
+    - type: bind
+      source: ${DATA_ROOT:?Set DATA_ROOT}
+      target: /state
+      bind:
+        create_host_path: false
+  restart: unless-stopped
+  init: true
+  logging:
+    driver: json-file
+    options: { max-size: 10m, max-file: "3" }
+services:
+  db:
+    image: postgres:16-bookworm@sha256:13549a9e842d6c688c77087e518976f54fa998fb961eeb642e9f86ff0af27caa
+    environment:
+      POSTGRES_USER: antraai
+      POSTGRES_DB: antraai
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
+    volumes:
+      - type: bind
+        source: ${DATA_ROOT:?Set DATA_ROOT}/postgres
+        target: /var/lib/postgresql/data
+        bind: { create_host_path: false }
+    healthcheck:
+      test: [CMD-SHELL, "pg_isready -U antraai -d antraai"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+    stop_grace_period: 60s
+    logging:
+      options: { max-size: 10m, max-file: "3" }
+  web:
+    <<: *app
+    environment:
+      <<: *app-env
+      PROCESS_ROLE: web
+    depends_on:
+      db: { condition: service_healthy }
+    healthcheck:
+      test:
+        [
+          CMD,
+          node,
+          -e,
+          "fetch('http://127.0.0.1:3000/api/ready').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+        ]
+      interval: 20s
+      timeout: 10s
+      retries: 3
+    stop_grace_period: 120s
+  worker:
+    <<: *app
+    environment:
+      <<: *app-env
+      PROCESS_ROLE: worker
+    command: [node, server/worker.mjs]
+    depends_on:
+      db: { condition: service_healthy }
+    healthcheck:
+      test:
+        [
+          CMD,
+          node,
+          -e,
+          "process.exit(Date.now()-Number(require('fs').readFileSync('/tmp/antraai-worker-health','utf8'))<45000?0:1)",
+        ]
+      interval: 20s
+      timeout: 5s
+      start_period: 30s
+      retries: 3
+    stop_grace_period: 180s
+  proxy:
+    image: caddy:2-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
+    environment:
+      APP_HOST: ${APP_HOST:?Set APP_HOST}
+    ports:
+      - "${HTTP_PORT:-80}:80"
+      - "${HTTPS_PORT:-443}:443"
+      - "${HTTPS_PORT:-443}:443/udp"
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - type: bind
+        source: ${DATA_ROOT}/proxy
+        target: /data
+        bind: { create_host_path: false }
+    depends_on: [web]
+    restart: unless-stopped
+    logging:
+      options: { max-size: 10m, max-file: "3" }
+  renderer:
+    <<: *app
+    profiles: [render]
+    image: ${ANTRAAI_RENDER_IMAGE:-antraai-render:local}
+    build:
+      context: .
+      target: renderer
+    environment:
+      <<: *app-env
+      PROCESS_ROLE: worker
+      WORKER_KIND: render
+      CHROMIUM_PATH: /usr/bin/chromium
+      FFMPEG_PATH: /usr/bin/ffmpeg
+    command: [node, server/worker.mjs]
+    shm_size: 512mb
+    depends_on:
+      db: { condition: service_healthy }
+    stop_grace_period: 180s

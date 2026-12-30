@@ -1,0 +1,10 @@
+[Unit]
+Description=Encrypted AntraAI database and object backup
+Requires=docker.service
+After=docker.service
+RequiresMountsFor=/srv/antraai
+
+[Service]
+Type=oneshot
+EnvironmentFile=/etc/antraai/backup.env
+ExecStart=/bin/bash -c 'exec "${ANTRAAI_REPO}/deploy/scheduled-backup.sh"'
