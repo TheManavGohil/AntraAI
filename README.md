@@ -4,6 +4,10 @@ AntraAI is a chapter-led study space for Maharashtra Board students. The redesig
 
 A working React/Vite, Express and SQLite learning app centered on textbook-grounded live teaching. The active curriculum is **Maharashtra State Board, Class 9, English medium**. English, Hindi, Hinglish and Marathi are explanation languages, independent of textbook medium. Classes 5–10 are the planned range; only Class 9 is enabled.
 
+## Portable Azure deployment
+
+The production stack uses Docker Compose, PostgreSQL, durable filesystem storage, a separate teaching worker and invite-only password login without SMTP. Follow the [Azure deployment and migration runbook](docs/azure-deployment.md). The same images and encrypted data export can move to another Linux Docker host. Local development can continue using SQLite; production data is imported explicitly.
+
 ## Run locally
 
 Use Node 22.13+ and Poppler (`pdftotext`, `pdfinfo`, `pdftoppm`).
@@ -106,7 +110,9 @@ npm run build
 npm start
 ```
 
-Production requires `AUTH_SECRET`, SMTP configuration, HTTPS and the correct `APP_ORIGIN`. Before building the Docker image, run `npm run books:download` to populate the local `ebook/` directory. The Dockerfile includes Poppler, the curriculum manifest and that local textbook collection; startup imports books. Mount persistent `/app/data` and preserve `/app/ebook/revisions` when replacing images. Docker execution has not been validated in this workspace. Video authoring runs separately in the full development environment, with Chromium and FFmpeg available.
+Production deployment now uses `DATABASE_URL` (PostgreSQL), `AUTH_SECRET`, HTTPS and `APP_ORIGIN`. `AUTH_MODE=invite-password` supports the pilot without SMTP. The Compose stack has web, worker, PostgreSQL and Caddy services; video rendering has a separate optional image/profile. Durable files live on the mounted data disk, and textbooks are provisioned separately from image builds. See the [tested deployment and recovery workflow](docs/azure-deployment.md) and [architecture plan](docs/portable-deployment-plan.md).
+
+The repository includes versioned database migrations, a verified SQLite importer, private local data export, encrypted backup/restore scripts, CI checks and a manual container-publishing workflow. Existing local `.env`, SQLite records and mail login remain available; they are not silently switched to the pilot database.
 
 The application does not yet include payments, subscriptions, school administration or other grades. Retrieval does not visually interpret arbitrary PDF figures; teachers direct students to the source page when needed. Generic PDF upload and automatic textbook edition updates are not included.
 
