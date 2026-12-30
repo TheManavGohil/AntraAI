@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createApp } from "../server/app.mjs";
-import { openDatabase } from "../server/db.mjs";
+import { openDatabase } from "./database-fixture.mjs";
 import { compileSequence, publicBoard } from "../server/teaching-sequence.mjs";
 import {
   sequenceFor,
@@ -9,7 +9,6 @@ import {
   reflectionGeometry,
 } from "../shared/teaching.mjs";
 import { randomUUID } from "node:crypto";
-
 function answer() {
   return compileSequence({
     speech: "The pole is the origin.",
@@ -34,8 +33,17 @@ function answer() {
     board: {
       title: "Cartesian sign conventions",
       summary: "Measure from the pole",
-      blocks: [{ kind: "text", text: "Pole = origin" }],
-      diagram: { kind: "none", labels: [], points: [] },
+      blocks: [
+        {
+          kind: "text",
+          text: "Pole = origin",
+        },
+      ],
+      diagram: {
+        kind: "none",
+        labels: [],
+        points: [],
+      },
       check: {
         question: "Left?",
         choices: ["Negative", "Positive"],
@@ -43,12 +51,15 @@ function answer() {
         explanation: "Left is negative",
       },
       nextTopics: [],
-      citations: [{ page: 135 }],
+      citations: [
+        {
+          page: 135,
+        },
+      ],
       supported: true,
     },
   });
 }
-
 test("sequence compilation separates an explanation from its question, hides grading and preserves old lessons", () => {
   const result = answer();
   assert.equal(result.board.sequence.scenes.length, 2);
@@ -63,7 +74,9 @@ test("sequence compilation separates an explanation from its question, hides gra
     result.speech,
     result.board.sequence.scenes.map((s) => s.narration).join(" "),
   );
-  const legacy = { ...result.board };
+  const legacy = {
+    ...result.board,
+  };
   delete legacy.sequence;
   const adapted = sequenceFor(legacy, result.speech);
   assert.equal(adapted.version, 0);
@@ -85,13 +98,12 @@ test("plane reflection geometry is symmetric and measures equal angles from the 
   }
   assert.equal(reflectionGeometry(100).angle, 70);
 });
-
 test("saved scenes enforce ownership, private grading, idempotency, progress versions, exact speech and preferences", async () => {
-  const db = openDatabase(":memory:");
+  const db = await openDatabase(":memory:");
   let code,
     speechCalls = 0,
     lastTeach;
-  const { app } = createApp({
+  const { app } = await createApp({
     db,
     auth: {
       production: false,
@@ -115,7 +127,10 @@ test("saved scenes enforce ownership, private grading, idempotency, progress ver
             "Distances to the left are negative under this convention.",
           ].includes(args.text),
         );
-        return { data: "test-audio", mimeType: "audio/wav" };
+        return {
+          data: "test-audio",
+          mimeType: "audio/wav",
+        };
       },
     },
   });
@@ -134,7 +149,11 @@ test("saved scenes enforce ownership, private grading, idempotency, progress ver
       method,
       headers: {
         "Content-Type": "application/json",
-        ...(otherCookie ? { Cookie: otherCookie } : {}),
+        ...(otherCookie
+          ? {
+              Cookie: otherCookie,
+            }
+          : {}),
       },
       body: body ? JSON.stringify(body) : undefined,
     });
@@ -146,14 +165,25 @@ test("saved scenes enforce ownership, private grading, idempotency, progress ver
   }
   try {
     async function login(email) {
-      await request("/auth/request", { email });
-      return (await request("/auth/verify", { email, code })).cookie;
+      await request("/auth/request", {
+        email,
+      });
+      return (
+        await request("/auth/verify", {
+          email,
+          code,
+        })
+      ).cookie;
     }
     cookie = await login("scenes@example.test");
     const otherCookie = await login("scene-other@example.test");
     await request(
       "/teaching/preferences",
-      { pace: "calm", interests: "cricket", reducedMotion: true },
+      {
+        pace: "calm",
+        interests: "cricket",
+        reducedMotion: true,
+      },
       "PUT",
     );
     const created = await request("/lessons", {
@@ -190,7 +220,12 @@ test("saved scenes enforce ownership, private grading, idempotency, progress ver
       (
         await request(
           path + "/scene-answer",
-          { turnId, sceneId, choice: 1, submissionId: randomUUID() },
+          {
+            turnId,
+            sceneId,
+            choice: 1,
+            submissionId: randomUUID(),
+          },
           "POST",
           otherCookie,
         )
@@ -198,7 +233,12 @@ test("saved scenes enforce ownership, private grading, idempotency, progress ver
       404,
     );
     const submissionId = randomUUID(),
-      wrong = { turnId, sceneId, choice: 1, submissionId };
+      wrong = {
+        turnId,
+        sceneId,
+        choice: 1,
+        submissionId,
+      };
     const first = await request(path + "/scene-answer", wrong);
     assert.equal(first.data.correct, false);
     assert.equal(first.data.answer, undefined);
@@ -208,7 +248,12 @@ test("saved scenes enforce ownership, private grading, idempotency, progress ver
       first.data,
     );
     assert.equal(
-      (await request(path + "/scene-answer", { ...wrong, choice: 0 })).status,
+      (
+        await request(path + "/scene-answer", {
+          ...wrong,
+          choice: 0,
+        })
+      ).status,
       409,
     );
     const correct = await request(path + "/scene-answer", {
@@ -219,7 +264,7 @@ test("saved scenes enforce ownership, private grading, idempotency, progress ver
     });
     assert.equal(correct.data.correct, true);
     assert.equal(
-      db.prepare("SELECT COUNT(*) AS n FROM scene_attempts").get().n,
+      (await db.prepare("SELECT COUNT(*) AS n FROM scene_attempts").get()).n,
       2,
     );
     const p = {
@@ -238,7 +283,11 @@ test("saved scenes enforce ownership, private grading, idempotency, progress ver
       (
         await request(
           path + "/progress",
-          { ...p, revision: 1, sceneId: "bogus" },
+          {
+            ...p,
+            revision: 1,
+            sceneId: "bogus",
+          },
           "PUT",
         )
       ).status,
@@ -248,13 +297,21 @@ test("saved scenes enforce ownership, private grading, idempotency, progress ver
     assert.equal(saved.data.progress.review_scene_id, "scene-1");
     assert.equal(saved.data.attempts.length, 2);
     assert.equal(
-      (await request(path + "/scene-speech", { turnId, sceneId: "scene-1" }))
-        .status,
+      (
+        await request(path + "/scene-speech", {
+          turnId,
+          sceneId: "scene-1",
+        })
+      ).status,
       200,
     );
     assert.equal(
-      (await request(path + "/scene-speech", { turnId, sceneId: "scene-1" }))
-        .status,
+      (
+        await request(path + "/scene-speech", {
+          turnId,
+          sceneId: "scene-1",
+        })
+      ).status,
       200,
     );
     assert.equal(speechCalls, 1);
@@ -270,15 +327,22 @@ test("saved scenes enforce ownership, private grading, idempotency, progress ver
     );
     assert.equal(speechCalls, 2);
     assert.equal(
-      (await request(path + "/scene-speech", { turnId, sceneId: "bad" }))
-        .status,
+      (
+        await request(path + "/scene-speech", {
+          turnId,
+          sceneId: "bad",
+        })
+      ).status,
       404,
     );
     assert.equal(
       (
         await request(
           path + "/scene-speech",
-          { turnId, sceneId: "scene-1" },
+          {
+            turnId,
+            sceneId: "scene-1",
+          },
           "POST",
           otherCookie,
         )
@@ -287,7 +351,11 @@ test("saved scenes enforce ownership, private grading, idempotency, progress ver
     );
     const next = await request(path + "/turn", {
       message: "Explain this differently",
-      sceneContext: { turnId, sceneId: "scene-1", objectId: "pole" },
+      sceneContext: {
+        turnId,
+        sceneId: "scene-1",
+        objectId: "pole",
+      },
     });
     assert.equal(next.status, 200);
     assert.equal(lastTeach.sceneContext.objectId, "pole");
@@ -296,7 +364,11 @@ test("saved scenes enforce ownership, private grading, idempotency, progress ver
       (
         await request(path + "/turn", {
           message: "Explain this",
-          sceneContext: { turnId, sceneId: "scene-1", objectId: "injected" },
+          sceneContext: {
+            turnId,
+            sceneId: "scene-1",
+            objectId: "injected",
+          },
         })
       ).status,
       400,
@@ -316,6 +388,6 @@ test("saved scenes enforce ownership, private grading, idempotency, progress ver
   } finally {
     server.closeAllConnections();
     await new Promise((resolve) => server.close(resolve));
-    db.close();
+    await db.close();
   }
 });

@@ -4,21 +4,32 @@ import { mkdtempSync, rmSync, writeFileSync, statSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createApp } from "../server/app.mjs";
-import { openDatabase } from "../server/db.mjs";
+import { openDatabase } from "./database-fixture.mjs";
 import { Board } from "../server/ai.mjs";
 import { createBookLibrary } from "../server/books.mjs";
-
 const board = {
   title: "Coordinates",
   summary: "Two numbers locate a point.",
   blocks: [
-    { kind: "heading", text: "Ordered pairs" },
-    { kind: "equation", text: "A = (3, 2)" },
+    {
+      kind: "heading",
+      text: "Ordered pairs",
+    },
+    {
+      kind: "equation",
+      text: "A = (3, 2)",
+    },
   ],
   diagram: {
     kind: "cartesian",
     labels: [],
-    points: [{ x: 3, y: 2, label: "A" }],
+    points: [
+      {
+        x: 3,
+        y: 2,
+        label: "A",
+      },
+    ],
   },
   check: {
     question: "Which is the x coordinate?",
@@ -51,7 +62,10 @@ const resource = {
 async function harness(
   ai = {
     available: true,
-    teach: async () => ({ speech: "Coordinates describe position.", board }),
+    teach: async () => ({
+      speech: "Coordinates describe position.",
+      board,
+    }),
     resource: async () => resource,
     realtime: async () => ({
       value: "test-only-ephemeral",
@@ -62,11 +76,15 @@ async function harness(
   options = {},
 ) {
   const codes = new Map();
-  const db = openDatabase(":memory:");
-  const { app } = createApp({
+  const db = await openDatabase(":memory:");
+  const { app } = await createApp({
     db,
     ai,
-    ...(bookLibrary ? { bookLibrary } : {}),
+    ...(bookLibrary
+      ? {
+          bookLibrary,
+        }
+      : {}),
     ...options,
     auth: {
       production: false,
@@ -86,7 +104,11 @@ async function harness(
       method,
       headers: {
         "Content-Type": "application/json",
-        ...(cookie ? { Cookie: cookie } : {}),
+        ...(cookie
+          ? {
+              Cookie: cookie,
+            }
+          : {}),
         ...headers,
       },
       body: body ? JSON.stringify(body) : undefined,
@@ -100,12 +122,17 @@ async function harness(
   async function login(email) {
     const sent = await request("/auth/request", {
       method: "POST",
-      body: { email },
+      body: {
+        email,
+      },
     });
     assert.equal(sent.status, 200);
     const verified = await request("/auth/verify", {
       method: "POST",
-      body: { email, code: codes.get(email) },
+      body: {
+        email,
+        code: codes.get(email),
+      },
     });
     assert.equal(verified.status, 200);
     assert.ok(verified.cookie);
@@ -120,7 +147,7 @@ async function harness(
     close: async () => {
       server.closeAllConnections();
       await new Promise((resolve) => server.close(resolve));
-      db.close();
+      await db.close();
     },
   };
 }
@@ -129,7 +156,9 @@ test("subject defaults apply to every textbook entry point and explicit explanat
   try {
     const cookie = await h.login("subject-languages@example.test");
     const other = await h.login("other-language-user@example.test");
-    const { data: catalog } = await h.request("/catalog", { cookie });
+    const { data: catalog } = await h.request("/catalog", {
+      cookie,
+    });
     let hindi;
     for (const book of catalog.books) {
       const tutor = catalog.tutors.find((t) =>
@@ -172,7 +201,9 @@ test("subject defaults apply to every textbook entry point and explicit explanat
         await h.request(`/lessons/${hindi.id}/language`, {
           cookie: other,
           method: "POST",
-          body: { language: "English" },
+          body: {
+            language: "English",
+          },
         })
       ).status,
       404,
@@ -180,7 +211,9 @@ test("subject defaults apply to every textbook entry point and explicit explanat
     const unchanged = await h.request(`/lessons/${hindi.id}/language`, {
       cookie,
       method: "POST",
-      body: { language: "Hindi" },
+      body: {
+        language: "Hindi",
+      },
     });
     assert.equal(unchanged.data.lesson.id, hindi.id);
     assert.equal(
@@ -188,7 +221,9 @@ test("subject defaults apply to every textbook entry point and explicit explanat
         await h.request(`/lessons/${hindi.id}/language`, {
           cookie,
           method: "POST",
-          body: { language: "unsupported" },
+          body: {
+            language: "unsupported",
+          },
         })
       ).status,
       400,
@@ -196,17 +231,22 @@ test("subject defaults apply to every textbook entry point and explicit explanat
     const switched = await h.request(`/lessons/${hindi.id}/language`, {
       cookie,
       method: "POST",
-      body: { language: "English" },
+      body: {
+        language: "English",
+      },
     });
     assert.equal(switched.status, 201);
     assert.equal(switched.data.lesson.language, "English");
     assert.equal(switched.data.lesson.source_revision, hindi.source_revision);
     assert.equal(
-      (await h.request(`/lessons/${hindi.id}`, { cookie })).data.lesson
-        .language,
+      (
+        await h.request(`/lessons/${hindi.id}`, {
+          cookie,
+        })
+      ).data.lesson.language,
       "Hindi",
     );
-    h.db
+    await h.db
       .prepare("UPDATE lessons SET status='completed' WHERE id=?")
       .run(hindi.id);
     assert.equal(
@@ -214,7 +254,9 @@ test("subject defaults apply to every textbook entry point and explicit explanat
         await h.request(`/lessons/${hindi.id}/language`, {
           cookie,
           method: "POST",
-          body: { language: "English" },
+          body: {
+            language: "English",
+          },
         })
       ).status,
       409,
@@ -245,7 +287,15 @@ test("visual follow-ups recover the active page after a refusal; image routes en
             ...board,
             title: "Cartesian Sign Conventions",
             supported: calls !== 2,
-            citations: calls === 2 ? [] : [{ page: 135, printedPage: 125 }],
+            citations:
+              calls === 2
+                ? []
+                : [
+                    {
+                      page: 135,
+                      printedPage: 125,
+                    },
+                  ],
           },
         };
       },
@@ -285,14 +335,18 @@ test("visual follow-ups recover the active page after a refusal; image routes en
           await h.request(`/lessons/${data.lesson.id}/turn`, {
             method: "POST",
             cookie,
-            body: { message },
+            body: {
+              message,
+            },
           })
         ).status,
         200,
       );
     }
     const response = await fetch(h.base + "/api" + path, {
-      headers: { Cookie: cookie },
+      headers: {
+        Cookie: cookie,
+      },
     });
     assert.equal(response.status, 200);
     assert.match(response.headers.get("content-type"), /image\/png/);
@@ -308,11 +362,21 @@ test("visual follow-ups recover the active page after a refusal; image routes en
       path + "?revision=invalid",
       path.replace("/10/", "/999/"),
     ])
-      assert.equal((await h.request(invalid, { cookie })).status, 400);
+      assert.equal(
+        (
+          await h.request(invalid, {
+            cookie,
+          })
+        ).status,
+        400,
+      );
     assert.equal(renderCalls, 1);
   } finally {
     await h.close();
-    rmSync(dir, { recursive: true, force: true });
+    rmSync(dir, {
+      recursive: true,
+      force: true,
+    });
   }
 });
 test("local textbooks require sign-in, retrieve only the selected chapter, and supply lesson and resource context", async () => {
@@ -326,10 +390,22 @@ test("local textbooks require sign-in, retrieve only the selected chapter, and s
       bytes: stat.size,
       modified: stat.mtimeMs,
       pages: [
-        { page: 1, text: "Coordinates locate a point using an ordered pair." },
-        { page: 2, text: "The x coordinate comes before the y coordinate." },
-        { page: 3, text: "A separate chapter about electricity." },
-        { page: 4, text: "Electric current is the flow of charge." },
+        {
+          page: 1,
+          text: "Coordinates locate a point using an ordered pair.",
+        },
+        {
+          page: 2,
+          text: "The x coordinate comes before the y coordinate.",
+        },
+        {
+          page: 3,
+          text: "A separate chapter about electricity.",
+        },
+        {
+          page: 4,
+          text: "Electric current is the flow of charge.",
+        },
       ],
     }),
   );
@@ -361,7 +437,10 @@ test("local textbooks require sign-in, retrieve only the selected chapter, and s
       available: true,
       teach: async (args) => {
         teachSource = args.source;
-        return { speech: "Coordinates locate points.", board };
+        return {
+          speech: "Coordinates locate points.",
+          board,
+        };
       },
       resource: async (args) => {
         resourceSource = args.source;
@@ -377,13 +456,20 @@ test("local textbooks require sign-in, retrieve only the selected chapter, and s
     );
     const cookie = await h.login("reader@example.test");
     const response = await fetch(h.base + "/api/books/test-book/document", {
-      headers: { Cookie: cookie, Range: "bytes=0-7" },
+      headers: {
+        Cookie: cookie,
+        Range: "bytes=0-7",
+      },
     });
     assert.equal(response.status, 206);
     assert.equal(response.headers.get("content-type"), "application/pdf");
     assert.match(await response.text(), /^%PDF/);
     assert.equal(
-      (await h.request("/books/unknown/document", { cookie })).status,
+      (
+        await h.request("/books/unknown/document", {
+          cookie,
+        })
+      ).status,
       404,
     );
     const started = await h.request("/lessons", {
@@ -401,7 +487,9 @@ test("local textbooks require sign-in, retrieve only the selected chapter, and s
     await h.request("/lessons/" + started.data.lesson.id + "/turn", {
       method: "POST",
       cookie,
-      body: { message: "Explain x coordinates" },
+      body: {
+        message: "Explain x coordinates",
+      },
     });
     assert.equal(teachSource.chapter, "Coordinates");
     assert.ok(!teachSource.text.includes("electricity"));
@@ -417,11 +505,16 @@ test("local textbooks require sign-in, retrieve only the selected chapter, and s
     });
     assert.equal(made.status, 201);
     assert.ok(resourceSource.text.includes("flow of charge"));
-    const saved = await h.request("/resources/" + made.data.id, { cookie });
+    const saved = await h.request("/resources/" + made.data.id, {
+      cookie,
+    });
     assert.deepEqual(saved.data.artifact.content.source.pageNumbers, [3, 4]);
   } finally {
     await h.close();
-    rmSync(dir, { recursive: true, force: true });
+    rmSync(dir, {
+      recursive: true,
+      force: true,
+    });
   }
 });
 test("OTP authentication rejects guesses, consumes codes, expires sessions on logout, and blocks cross-site writes", async () => {
@@ -432,7 +525,9 @@ test("OTP authentication rejects guesses, consumes codes, expires sessions on lo
       (
         await h.request("/auth/request", {
           method: "POST",
-          body: { email: "not-an-email" },
+          body: {
+            email: "not-an-email",
+          },
         })
       ).status,
       400,
@@ -441,21 +536,29 @@ test("OTP authentication rejects guesses, consumes codes, expires sessions on lo
       (
         await h.request("/auth/request", {
           method: "POST",
-          body: { email: "student@example.com" },
-          headers: { Origin: "https://untrusted.example" },
+          body: {
+            email: "student@example.com",
+          },
+          headers: {
+            Origin: "https://untrusted.example",
+          },
         })
       ).status,
       403,
     );
     await h.request("/auth/request", {
       method: "POST",
-      body: { email: "student@example.com" },
+      body: {
+        email: "student@example.com",
+      },
     });
     assert.equal(
       (
         await h.request("/auth/request", {
           method: "POST",
-          body: { email: "student@example.com" },
+          body: {
+            email: "student@example.com",
+          },
         })
       ).status,
       429,
@@ -466,27 +569,40 @@ test("OTP authentication rejects guesses, consumes codes, expires sessions on lo
       (
         await h.request("/auth/verify", {
           method: "POST",
-          body: { email: "student@example.com", code: wrong },
+          body: {
+            email: "student@example.com",
+            code: wrong,
+          },
         })
       ).status,
       400,
     );
     const r = await h.request("/auth/verify", {
       method: "POST",
-      body: { email: "student@example.com", code: valid },
+      body: {
+        email: "student@example.com",
+        code: valid,
+      },
     });
     assert.equal(r.status, 200);
     assert.equal(
       (
         await h.request("/auth/verify", {
           method: "POST",
-          body: { email: "student@example.com", code: valid },
+          body: {
+            email: "student@example.com",
+            code: valid,
+          },
         })
       ).status,
       400,
     );
     assert.equal(
-      (await h.request("/me", { cookie: r.cookie })).data.user.email,
+      (
+        await h.request("/me", {
+          cookie: r.cookie,
+        })
+      ).data.user.email,
       "student@example.com",
     );
     await h.request("/auth/logout", {
@@ -495,7 +611,11 @@ test("OTP authentication rejects guesses, consumes codes, expires sessions on lo
       body: {},
     });
     assert.equal(
-      (await h.request("/catalog", { cookie: r.cookie })).status,
+      (
+        await h.request("/catalog", {
+          cookie: r.cookie,
+        })
+      ).status,
       401,
     );
   } finally {
@@ -507,29 +627,39 @@ test("OTP attempts stop at five and expired codes cannot sign in", async () => {
   try {
     await h.request("/auth/request", {
       method: "POST",
-      body: { email: "locked@example.com" },
+      body: {
+        email: "locked@example.com",
+      },
     });
     const code = h.codes.get("locked@example.com");
     const wrong = code === "111111" ? "222222" : "111111";
     for (let i = 0; i < 5; i++)
       await h.request("/auth/verify", {
         method: "POST",
-        body: { email: "locked@example.com", code: wrong },
+        body: {
+          email: "locked@example.com",
+          code: wrong,
+        },
       });
     assert.equal(
       (
         await h.request("/auth/verify", {
           method: "POST",
-          body: { email: "locked@example.com", code },
+          body: {
+            email: "locked@example.com",
+            code,
+          },
         })
       ).status,
       400,
     );
     await h.request("/auth/request", {
       method: "POST",
-      body: { email: "expired@example.com" },
+      body: {
+        email: "expired@example.com",
+      },
     });
-    h.db
+    await h.db
       .prepare("UPDATE otps SET expires=0 WHERE email=?")
       .run("expired@example.com");
     assert.equal(
@@ -567,7 +697,11 @@ test("lesson ownership, persisted turns, completion and XP are enforced server-s
     assert.equal(made.status, 201);
     const lid = made.data.lesson.id;
     assert.equal(
-      (await h.request("/lessons/" + lid, { cookie: b })).status,
+      (
+        await h.request("/lessons/" + lid, {
+          cookie: b,
+        })
+      ).status,
       404,
     );
     assert.equal(
@@ -575,7 +709,9 @@ test("lesson ownership, persisted turns, completion and XP are enforced server-s
         await h.request("/lessons/" + lid + "/turn", {
           method: "POST",
           cookie: b,
-          body: { message: "Hello" },
+          body: {
+            message: "Hello",
+          },
         })
       ).status,
       404,
@@ -593,11 +729,17 @@ test("lesson ownership, persisted turns, completion and XP are enforced server-s
     const turn = await h.request("/lessons/" + lid + "/turn", {
       method: "POST",
       cookie: a,
-      body: { message: "Teach me" },
+      body: {
+        message: "Teach me",
+      },
     });
     assert.equal(turn.status, 200);
     assert.deepEqual(Board.parse(turn.data.board), board);
-    const loaded = (await h.request("/lessons/" + lid, { cookie: a })).data;
+    const loaded = (
+      await h.request("/lessons/" + lid, {
+        cookie: a,
+      })
+    ).data;
     assert.equal(loaded.turns.length, 2);
     assert.equal(loaded.turns[0].content, "Teach me");
     for (let i = 0; i < 2; i++)
@@ -611,13 +753,22 @@ test("lesson ownership, persisted turns, completion and XP are enforced server-s
         ).status,
         200,
       );
-    assert.equal((await h.request("/dashboard", { cookie: a })).data.xp, 20);
+    assert.equal(
+      (
+        await h.request("/dashboard", {
+          cookie: a,
+        })
+      ).data.xp,
+      20,
+    );
     assert.equal(
       (
         await h.request("/lessons/" + lid + "/turn", {
           method: "POST",
           cookie: a,
-          body: { message: "Again" },
+          body: {
+            message: "Again",
+          },
         })
       ).status,
       409,
@@ -642,14 +793,20 @@ test("quizzes hide answers, grade server-side, prevent repeat rewards and isolat
       },
     });
     const rid = made.data.id;
-    const before = await h.request("/resources/" + rid, { cookie: a });
+    const before = await h.request("/resources/" + rid, {
+      cookie: a,
+    });
     assert.equal(before.data.artifact.content.questions[0].answer, undefined);
     assert.equal(
       before.data.artifact.content.questions[0].explanation,
       undefined,
     );
     assert.equal(
-      (await h.request("/resources/" + rid, { cookie: b })).status,
+      (
+        await h.request("/resources/" + rid, {
+          cookie: b,
+        })
+      ).status,
       404,
     );
     assert.equal(
@@ -657,7 +814,9 @@ test("quizzes hide answers, grade server-side, prevent repeat rewards and isolat
         await h.request("/resources/" + rid + "/submit", {
           method: "POST",
           cookie: a,
-          body: { answers: [0, 5] },
+          body: {
+            answers: [0, 5],
+          },
         })
       ).status,
       400,
@@ -665,7 +824,9 @@ test("quizzes hide answers, grade server-side, prevent repeat rewards and isolat
     const graded = await h.request("/resources/" + rid + "/submit", {
       method: "POST",
       cookie: a,
-      body: { answers: [0, 0] },
+      body: {
+        answers: [0, 0],
+      },
     });
     assert.equal(graded.data.score, 1);
     assert.equal(graded.data.total, 2);
@@ -675,18 +836,29 @@ test("quizzes hide answers, grade server-side, prevent repeat rewards and isolat
         await h.request("/resources/" + rid + "/submit", {
           method: "POST",
           cookie: a,
-          body: { answers: [0, 1] },
+          body: {
+            answers: [0, 1],
+          },
         })
       ).status,
       409,
     );
-    assert.equal((await h.request("/dashboard", { cookie: a })).data.xp, 10);
+    assert.equal(
+      (
+        await h.request("/dashboard", {
+          cookie: a,
+        })
+      ).data.xp,
+      10,
+    );
   } finally {
     await h.close();
   }
 });
 test("notes are owned, settings are validated, and missing providers return actionable errors", async () => {
-  const h = await harness({ available: false });
+  const h = await harness({
+    available: false,
+  });
   try {
     const a = await h.login("notes@example.com"),
       b = await h.login("not-owner@example.com");
@@ -704,11 +876,19 @@ test("notes are owned, settings are validated, and missing providers return acti
       cookie: b,
     });
     assert.equal(
-      (await h.request("/library", { cookie: a })).data.bookmarks.length,
+      (
+        await h.request("/library", {
+          cookie: a,
+        })
+      ).data.bookmarks.length,
       1,
     );
     assert.equal(
-      (await h.request("/library", { cookie: b })).data.bookmarks.length,
+      (
+        await h.request("/library", {
+          cookie: b,
+        })
+      ).data.bookmarks.length,
       0,
     );
     assert.equal(
@@ -716,7 +896,12 @@ test("notes are owned, settings are validated, and missing providers return acti
         await h.request("/me", {
           method: "PATCH",
           cookie: a,
-          body: { name: "Test", board: "CBSE", grade: 99, language: "English" },
+          body: {
+            name: "Test",
+            board: "CBSE",
+            grade: 99,
+            language: "English",
+          },
         })
       ).status,
       400,
@@ -743,8 +928,13 @@ test("lesson generation failures do not persist partial turns and the lock is re
     available: true,
     teach: async () => {
       if (++calls === 1)
-        throw Object.assign(new Error("Provider unavailable"), { status: 502 });
-      return { speech: "Try again succeeded", board };
+        throw Object.assign(new Error("Provider unavailable"), {
+          status: 502,
+        });
+      return {
+        speech: "Try again succeeded",
+        board,
+      };
     },
   });
   try {
@@ -765,68 +955,96 @@ test("lesson generation failures do not persist partial turns and the lock is re
         await h.request(path + "/turn", {
           method: "POST",
           cookie,
-          body: { message: "Teach me" },
+          body: {
+            message: "Teach me",
+          },
         })
       ).status,
       502,
     );
-    assert.equal((await h.request(path, { cookie })).data.turns.length, 0);
+    assert.equal(
+      (
+        await h.request(path, {
+          cookie,
+        })
+      ).data.turns.length,
+      0,
+    );
     assert.equal(
       (
         await h.request(path + "/turn", {
           method: "POST",
           cookie,
-          body: { message: "Teach me" },
+          body: {
+            message: "Teach me",
+          },
         })
       ).status,
       200,
     );
-    assert.equal((await h.request(path, { cookie })).data.turns.length, 2);
+    assert.equal(
+      (
+        await h.request(path, {
+          cookie,
+        })
+      ).data.turns.length,
+      2,
+    );
   } finally {
     await h.close();
   }
 });
-test("SQLite account and notes survive closing and reopening the database", () => {
+test("SQLite account and notes survive closing and reopening the database", async () => {
   const dir = mkdtempSync(join(tmpdir(), "yl-persistence-"));
   const path = join(dir, "db.sqlite");
-  let db = openDatabase(path);
+  let db = await openDatabase(path);
   try {
-    db.prepare("INSERT INTO users(id,email,name) VALUES(?,?,?)").run(
-      "u1",
-      "persist@example.com",
-      "Persist",
-    );
-    db.prepare(
-      "INSERT INTO bookmarks(id,user_id,title,kind,content) VALUES(?,?,?,?,?)",
-    ).run("n1", "u1", "Note", "remember", "Remember me");
-    db.close();
-    db = openDatabase(path);
+    await db
+      .prepare("INSERT INTO users(id,email,name) VALUES(?,?,?)")
+      .run("u1", "persist@example.com", "Persist");
+    await db
+      .prepare(
+        "INSERT INTO bookmarks(id,user_id,title,kind,content) VALUES(?,?,?,?,?)",
+      )
+      .run("n1", "u1", "Note", "remember", "Remember me");
+    await db.close();
+    db = await openDatabase(path);
     assert.equal(
-      db.prepare("SELECT content FROM bookmarks WHERE id=?").get("n1").content,
+      (await db.prepare("SELECT content FROM bookmarks WHERE id=?").get("n1"))
+        .content,
       "Remember me",
     );
     assert.equal(
-      db.prepare("SELECT name FROM users WHERE id=?").get("u1").name,
+      (await db.prepare("SELECT name FROM users WHERE id=?").get("u1")).name,
       "Persist",
     );
   } finally {
-    db.close();
-    rmSync(dir, { recursive: true, force: true });
+    await db.close();
+    rmSync(dir, {
+      recursive: true,
+      force: true,
+    });
   }
 });
-
 test("curriculum scope is enforced on lessons, profiles and resources; unscoped history is read-only", async () => {
   const h = await harness();
   try {
     const cookie = await h.login("scope@example.test");
-    const catalog = (await h.request("/catalog", { cookie })).data;
+    const catalog = (
+      await h.request("/catalog", {
+        cookie,
+      })
+    ).data;
     assert.equal(catalog.curriculum.grade, 9);
     assert.ok(
       catalog.books.every((b) => b.board === "Maharashtra State Board"),
     );
     assert.ok(!catalog.books.some((b) => b.id === "math-9"));
     for (const body of [
-      { topic: "Motion", tutor: "pooja" },
+      {
+        topic: "Motion",
+        tutor: "pooja",
+      },
       {
         topic: "Motion",
         tutor: "pooja",
@@ -841,7 +1059,13 @@ test("curriculum scope is enforced on lessons, profiles and resources; unscoped 
       },
     ])
       assert.equal(
-        (await h.request("/lessons", { cookie, method: "POST", body })).status,
+        (
+          await h.request("/lessons", {
+            cookie,
+            method: "POST",
+            body,
+          })
+        ).status,
         400,
       );
     assert.equal(
@@ -849,7 +1073,10 @@ test("curriculum scope is enforced on lessons, profiles and resources; unscoped 
         await h.request("/resources", {
           cookie,
           method: "POST",
-          body: { kind: "notes", topic: "Motion" },
+          body: {
+            kind: "notes",
+            topic: "Motion",
+          },
         })
       ).status,
       400,
@@ -870,7 +1097,11 @@ test("curriculum scope is enforced on lessons, profiles and resources; unscoped 
       ).status,
       400,
     );
-    const me = (await h.request("/me", { cookie })).data.user;
+    const me = (
+      await h.request("/me", {
+        cookie,
+      })
+    ).data.user;
     assert.equal(me.board, "Maharashtra State Board");
     assert.equal(me.medium, "English");
     assert.equal(
@@ -878,7 +1109,12 @@ test("curriculum scope is enforced on lessons, profiles and resources; unscoped 
         await h.request("/me", {
           cookie,
           method: "PATCH",
-          body: { name: "Scope", board: "CBSE", grade: 9, language: "English" },
+          body: {
+            name: "Scope",
+            board: "CBSE",
+            grade: 9,
+            language: "English",
+          },
         })
       ).status,
       400,
@@ -898,13 +1134,17 @@ test("curriculum scope is enforced on lessons, profiles and resources; unscoped 
       ).status,
       200,
     );
-    h.db
+    await h.db
       .prepare(
         "INSERT INTO lessons(id,user_id,topic,subject,tutor,language) VALUES(?,?,?,?,?,?)",
       )
       .run("legacy", me.id, "Old topic", "Science", "pooja", "English");
     assert.equal(
-      (await h.request("/lessons/legacy", { cookie })).data.lesson.legacy,
+      (
+        await h.request("/lessons/legacy", {
+          cookie,
+        })
+      ).data.lesson.legacy,
       true,
     );
     assert.equal(
@@ -912,7 +1152,9 @@ test("curriculum scope is enforced on lessons, profiles and resources; unscoped 
         await h.request("/lessons/legacy/turn", {
           cookie,
           method: "POST",
-          body: { message: "Teach me" },
+          body: {
+            message: "Teach me",
+          },
         })
       ).status,
       409,
@@ -936,10 +1178,16 @@ test("voice speaks only a saved server answer and rejects client-invented teache
   const h = await harness({
     available: true,
     voiceAvailable: true,
-    teach: async () => ({ speech: "Verified answer", board }),
+    teach: async () => ({
+      speech: "Verified answer",
+      board,
+    }),
     speech: async (args) => {
       spoken = args.text;
-      return { data: "test", mimeType: "audio/wav" };
+      return {
+        data: "test",
+        mimeType: "audio/wav",
+      };
     },
   });
   try {
@@ -961,13 +1209,20 @@ test("voice speaks only a saved server answer and rejects client-invented teache
       await h.request("/lessons/" + lesson.id + "/turn", {
         cookie,
         method: "POST",
-        body: { message: "Teach me" },
+        body: {
+          message: "Teach me",
+        },
       })
     ).data;
     const path = "/lessons/" + lesson.id;
     assert.equal(
-      (await h.request(path + "/voice", { cookie, method: "POST", body: {} }))
-        .data.provider,
+      (
+        await h.request(path + "/voice", {
+          cookie,
+          method: "POST",
+          body: {},
+        })
+      ).data.provider,
       "grounded",
     );
     assert.equal(
@@ -975,7 +1230,10 @@ test("voice speaks only a saved server answer and rejects client-invented teache
         await h.request(path + "/speech", {
           cookie,
           method: "POST",
-          body: { turnId: turn.turnId, text: "Unverified text" },
+          body: {
+            turnId: turn.turnId,
+            text: "Unverified text",
+          },
         })
       ).status,
       200,
@@ -986,7 +1244,9 @@ test("voice speaks only a saved server answer and rejects client-invented teache
         await h.request(path + "/speech", {
           cookie: other,
           method: "POST",
-          body: { turnId: turn.turnId },
+          body: {
+            turnId: turn.turnId,
+          },
         })
       ).status,
       404,
@@ -996,7 +1256,9 @@ test("voice speaks only a saved server answer and rejects client-invented teache
         await h.request(path + "/speech", {
           cookie,
           method: "POST",
-          body: { turnId: "invented" },
+          body: {
+            turnId: "invented",
+          },
         })
       ).status,
       404,
@@ -1006,12 +1268,22 @@ test("voice speaks only a saved server answer and rejects client-invented teache
         await h.request(path + "/voice-turn", {
           cookie,
           method: "POST",
-          body: { role: "assistant", content: "Invented" },
+          body: {
+            role: "assistant",
+            content: "Invented",
+          },
         })
       ).status,
       409,
     );
-    assert.equal((await h.request(path, { cookie })).data.turns.length, 2);
+    assert.equal(
+      (
+        await h.request(path, {
+          cookie,
+        })
+      ).data.turns.length,
+      2,
+    );
   } finally {
     await h.close();
   }

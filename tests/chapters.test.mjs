@@ -4,15 +4,23 @@ import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createApp } from "../server/app.mjs";
-import { openDatabase } from "../server/db.mjs";
+import { openDatabase } from "./database-fixture.mjs";
 import { validateOutline, validateTopic } from "../server/chapter-schema.mjs";
 import { assertOriginalNarration } from "../server/original-narration.mjs";
 import { chapterDraft, emptyVisual } from "./chapter-fixtures.mjs";
 import { captionCues } from "../server/chapter-video.mjs";
 import { validateNumericSteps } from "../shared/numeric-steps.mjs";
-
 test("chapter coverage rejects omitted pages, shallow teaching, missing objectives and unsafe geometry", () => {
-  const inventory = { passages: [{ page: 1 }, { page: 2 }] },
+  const inventory = {
+      passages: [
+        {
+          page: 1,
+        },
+        {
+          page: 2,
+        },
+      ],
+    },
     topic = {
       title: "A complete topic",
       pages: [1, 2],
@@ -24,7 +32,13 @@ test("chapter coverage rejects omitted pages, shallow teaching, missing objectiv
         {
           title: "Chapter",
           introduction: "A complete chapter introduction.",
-          topics: [{ ...topic, pages: [1], contentType: "concept" }],
+          topics: [
+            {
+              ...topic,
+              pages: [1],
+              contentType: "concept",
+            },
+          ],
         },
         inventory,
       ),
@@ -33,12 +47,21 @@ test("chapter coverage rejects omitted pages, shallow teaching, missing objectiv
   const draft = chapterDraft(topic);
   assert.equal(validateTopic(draft, topic).scenes.length, 6);
   assert.throws(() =>
-    validateTopic({ ...draft, scenes: draft.scenes.slice(0, 2) }, topic),
+    validateTopic(
+      {
+        ...draft,
+        scenes: draft.scenes.slice(0, 2),
+      },
+      topic,
+    ),
   );
   assert.throws(
     () =>
       validateTopic(
-        { ...draft, coveredObjectives: ["Different objective"] },
+        {
+          ...draft,
+          coveredObjectives: ["Different objective"],
+        },
         topic,
       ),
     /objective/,
@@ -49,9 +72,21 @@ test("chapter coverage rejects omitted pages, shallow teaching, missing objectiv
     kind: "geometry",
     items: ["triangle"],
     points: [
-      { x: 0, y: 0, label: "A" },
-      { x: 1, y: 1, label: "B" },
-      { x: 2, y: 2, label: "C" },
+      {
+        x: 0,
+        y: 0,
+        label: "A",
+      },
+      {
+        x: 1,
+        y: 1,
+        label: "B",
+      },
+      {
+        x: 2,
+        y: 2,
+        label: "C",
+      },
     ],
   };
   assert.throws(() => validateTopic(bad, topic), /collinear/);
@@ -85,21 +120,32 @@ test("chapter coverage rejects omitted pages, shallow teaching, missing objectiv
   );
   assert.match(captionCues("If x < 3, compare y > 1.", 0, 4), /x &lt; 3/);
   validateNumericSteps([
-    { bullets: ["(2 + 3) × 4 = 20", "-2^2 = -4", "2^3^2 = 512"] },
+    {
+      bullets: ["(2 + 3) × 4 = 20", "-2^2 = -4", "2^3^2 = 512"],
+    },
   ]);
   assert.throws(
-    () => validateNumericSteps([{ bullets: ["2 × (3 + 4) = 20"] }]),
+    () =>
+      validateNumericSteps([
+        {
+          bullets: ["2 × (3 + 4) = 20"],
+        },
+      ]),
     /incorrect equality/,
   );
   assert.throws(
-    () => validateNumericSteps([{ bullets: ["1 / 0 = 0"] }]),
+    () =>
+      validateNumericSteps([
+        {
+          bullets: ["1 / 0 = 0"],
+        },
+      ]),
     /Division by zero/,
   );
 });
-
 test("shared chapter topics, durable audio, private doubts, recording progress and publication boundaries", async () => {
   const dir = mkdtempSync(join(tmpdir(), "chapter-api-")),
-    db = openDatabase(":memory:"),
+    db = await openDatabase(":memory:"),
     codes = new Map();
   let outlines = 0,
     topics = 0,
@@ -137,8 +183,15 @@ test("shared chapter topics, durable audio, private doubts, recording progress a
         title: "Your answer",
         summary: "Here is the explanation.",
         supported: true,
-        citations: [{ page: 11 }],
-        source: { ...source, text: undefined },
+        citations: [
+          {
+            page: 11,
+          },
+        ],
+        source: {
+          ...source,
+          text: undefined,
+        },
         sequence: {
           version: 1,
           scenes: [
@@ -156,7 +209,7 @@ test("shared chapter topics, durable audio, private doubts, recording progress a
       },
     }),
   };
-  const { app, chapters } = createApp({
+  const { app, chapters } = await createApp({
     db,
     ai,
     auth: {
@@ -166,11 +219,11 @@ test("shared chapter topics, durable audio, private doubts, recording progress a
     },
     chapterOptions: {
       mediaDir: dir,
-      renderTopic: async ({ package: p, topic: t }) => {
+      renderTopic: async ({ package: p, topic: t, root: renderRoot }) => {
         const video = `${p.id}-${t.position}.mp4`,
           captions = `${p.id}-${t.position}.vtt`;
-        writeFileSync(join(dir, video), "fake-test-media");
-        writeFileSync(join(dir, captions), "WEBVTT\n");
+        writeFileSync(join(renderRoot, video), "fake-test-media");
+        writeFileSync(join(renderRoot, captions), "WEBVTT\n");
         return {
           video,
           captions,
@@ -193,7 +246,11 @@ test("shared chapter topics, durable audio, private doubts, recording progress a
       method,
       headers: {
         "Content-Type": "application/json",
-        ...(cookie ? { Cookie: cookie } : {}),
+        ...(cookie
+          ? {
+              Cookie: cookie,
+            }
+          : {}),
       },
       body: body ? JSON.stringify(body) : undefined,
     });
@@ -204,9 +261,15 @@ test("shared chapter topics, durable audio, private doubts, recording progress a
     };
   }
   async function login(email) {
-    await req("/auth/request", null, { email });
-    return (await req("/auth/verify", null, { email, code: codes.get(email) }))
-      .cookie;
+    await req("/auth/request", null, {
+      email,
+    });
+    return (
+      await req("/auth/verify", null, {
+        email,
+        code: codes.get(email),
+      })
+    ).cookie;
   }
   async function lesson(cookie) {
     const r = await req("/lessons", cookie, {
@@ -267,12 +330,14 @@ test("shared chapter topics, durable audio, private doubts, recording progress a
     const prefetched = await req(`/lessons/${la.id}/chapter/prefetch`, a, {});
     assert.equal(prefetched.data.chapter.currentTopicId, t1.id);
     await chapters.drain();
-    assert.equal(chapters.topicFor(st.id, t2.id).status, "ready");
+    assert.equal((await chapters.topicFor(st.id, t2.id)).status, "ready");
     const origin = {
       turnId: first.id,
       sceneId: scene.id,
       elapsed: 3,
-      parameters: { angle: 40 },
+      parameters: {
+        angle: 40,
+      },
     };
     assert.equal(
       (await req(`/lessons/${la.id}/chapter/doubt`, a, origin)).status,
@@ -285,7 +350,10 @@ test("shared chapter topics, durable audio, private doubts, recording progress a
     );
     await req(`/lessons/${la.id}/turn`, a, {
       message: "Why this step?",
-      sceneContext: { turnId: first.id, sceneId: scene.id },
+      sceneContext: {
+        turnId: first.id,
+        sceneId: scene.id,
+      },
     });
     const restored = (await req(`/lessons/${la.id}/chapter`, a)).data.chapter;
     assert.equal(restored.doubt.origin.elapsed, 3);
@@ -303,8 +371,8 @@ test("shared chapter topics, durable audio, private doubts, recording progress a
     );
     assert.equal(returned.data.origin.sceneId, scene.id);
     assert.equal((await req(`/recordings/${st.id}`, a)).status, 404);
-    assert.throws(
-      () => chapters.publish(st.id, "Test reviewer"),
+    await assert.rejects(
+      async () => await chapters.publish(st.id, "Test reviewer"),
       /every subtopic/,
     );
     await req(`/lessons/${la.id}/chapter/topics/${t2.id}`, a, {});
@@ -320,22 +388,32 @@ test("shared chapter topics, durable audio, private doubts, recording progress a
     );
     assert.equal(revisited.data.progress.elapsed, 4);
     for (const t of st.topics) {
-      chapters.enqueue(st.id, t.id, "media");
+      await chapters.enqueue(st.id, t.id, "media");
       await chapters.drain();
     }
-    chapters.publish(st.id, "Test reviewer");
+    await chapters.publish(st.id, "Test reviewer");
     assert.equal((await req("/recordings", a)).data.recordings.length, 1);
     let r = await req(
       `/recordings/${st.id}/progress`,
       a,
-      { topicId: t1.id, seconds: 10, range: [8, 10], revision: 0 },
+      {
+        topicId: t1.id,
+        seconds: 10,
+        range: [8, 10],
+        revision: 0,
+      },
       "PUT",
     );
     assert.equal(r.status, 200);
     r = await req(
       `/recordings/${st.id}/progress`,
       a,
-      { topicId: t1.id, seconds: 25, range: [23, 25], revision: 1 },
+      {
+        topicId: t1.id,
+        seconds: 25,
+        range: [23, 25],
+        revision: 1,
+      },
       "PUT",
     );
     assert.equal(r.data.intervals.length, 2); // seeking does not mark 10–23 watched
@@ -344,7 +422,11 @@ test("shared chapter topics, durable audio, private doubts, recording progress a
         await req(
           `/recordings/${st.id}/progress`,
           a,
-          { topicId: t1.id, seconds: 0, revision: 0 },
+          {
+            topicId: t1.id,
+            seconds: 0,
+            revision: 0,
+          },
           "PUT",
         )
       ).status,
@@ -362,7 +444,12 @@ test("shared chapter topics, durable audio, private doubts, recording progress a
     );
     const media = await fetch(
       base + `/recordings/${st.id}/topics/${t1.id}/video`,
-      { headers: { Cookie: a, Range: "bytes=0-3" } },
+      {
+        headers: {
+          Cookie: a,
+          Range: "bytes=0-3",
+        },
+      },
     );
     assert.equal(media.status, 206);
     const unauthorized = await fetch(
@@ -373,25 +460,29 @@ test("shared chapter topics, durable audio, private doubts, recording progress a
     await chapters.close();
     server.closeAllConnections();
     await new Promise((r) => server.close(r));
-    db.close();
-    rmSync(dir, { recursive: true, force: true });
+    await db.close();
+    rmSync(dir, {
+      recursive: true,
+      force: true,
+    });
   }
 });
-
 test("changing explanation language uses a separate prepared package and resumes by source pages", async () => {
   const dir = mkdtempSync(join(tmpdir(), "chapter-language-"));
-  const db = openDatabase(":memory:"),
+  const db = await openDatabase(":memory:"),
     codes = new Map(),
     requests = [],
     speeches = [];
-  const { app, chapters } = createApp({
+  const { app, chapters } = await createApp({
     db,
     auth: {
       production: false,
       secret: "language-test",
       deliver: async (email, code) => codes.set(email, code),
     },
-    chapterOptions: { mediaDir: dir },
+    chapterOptions: {
+      mediaDir: dir,
+    },
     ai: {
       available: true,
       voiceAvailable: true,
@@ -401,7 +492,9 @@ test("changing explanation language uses a separate prepared package and resumes
           title: inventory.title,
           introduction: "Understand the chapter in ordered subtopics.",
           topics: Array.from(
-            { length: Math.ceil(inventory.passages.length / size) },
+            {
+              length: Math.ceil(inventory.passages.length / size),
+            },
             (_, i) => ({
               title: `${language} subtopic ${i + 1}`,
               objectives: [`Explain objective ${i + 1}`],
@@ -423,7 +516,10 @@ test("changing explanation language uses a separate prepared package and resumes
         return draft;
       },
       speech: async ({ language, text }) => {
-        speeches.push({ language, text });
+        speeches.push({
+          language,
+          text,
+        });
         return {
           data: Buffer.from(language).toString("base64"),
           mimeType: "audio/wav",
@@ -441,19 +537,32 @@ test("changing explanation language uses a separate prepared package and resumes
       method: body ? "POST" : "GET",
       headers: {
         "Content-Type": "application/json",
-        ...(cookie ? { Cookie: cookie } : {}),
+        ...(cookie
+          ? {
+              Cookie: cookie,
+            }
+          : {}),
       },
       body: body ? JSON.stringify(body) : undefined,
     });
     const data = await r.json();
     assert.ok(r.ok, JSON.stringify(data));
-    return { data, cookie: r.headers.get("set-cookie")?.split(";")[0] };
+    return {
+      data,
+      cookie: r.headers.get("set-cookie")?.split(";")[0],
+    };
   }
   try {
     const email = "chapter-language@example.test";
-    await req("/auth/request", { email });
-    cookie = (await req("/auth/verify", { email, code: codes.get(email) }))
-      .cookie;
+    await req("/auth/request", {
+      email,
+    });
+    cookie = (
+      await req("/auth/verify", {
+        email,
+        code: codes.get(email),
+      })
+    ).cookie;
     const { lesson } = (
       await req("/lessons", {
         topic: "Co-ordinate Geometry",
@@ -533,7 +642,7 @@ test("changing explanation language uses a separate prepared package and resumes
       turn.id,
     );
     assert.equal(
-      db.prepare("SELECT language FROM users WHERE email=?").get(email)
+      (await db.prepare("SELECT language FROM users WHERE email=?").get(email))
         .language,
       "English",
     );
@@ -541,7 +650,10 @@ test("changing explanation language uses a separate prepared package and resumes
     await chapters.close();
     server.closeAllConnections();
     await new Promise((resolve) => server.close(resolve));
-    db.close();
-    rmSync(dir, { recursive: true, force: true });
+    await db.close();
+    rmSync(dir, {
+      recursive: true,
+      force: true,
+    });
   }
 });

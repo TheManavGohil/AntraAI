@@ -5,7 +5,7 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { chapterDraft } from "./chapter-fixtures.mjs";
 import { createApp } from "../server/app.mjs";
-import { openDatabase } from "../server/db.mjs";
+import { openDatabase } from "./database-fixture.mjs";
 import { publicSource } from "../server/curriculum.mjs";
 import { compileSequence } from "../server/teaching-sequence.mjs";
 import { teachingIntent } from "../server/teaching-context.mjs";
@@ -18,22 +18,45 @@ const board = (first) => ({
   summary:
     "The first coordinate measures horizontal position, the second vertical position.",
   blocks: [
-    { kind: "heading", text: "Every point has an address" },
+    {
+      kind: "heading",
+      text: "Every point has an address",
+    },
     {
       kind: "text",
       text: "An ordered pair (x, y) tells us exactly where a point sits on the plane.",
     },
-    { kind: "equation", text: "A = (3, 2)" },
-    { kind: "bullet", text: "Move 3 units right along the x-axis." },
-    { kind: "bullet", text: "Then move 2 units up along the y-axis." },
-    { kind: "callout", text: "Remember: x comes first, then y." },
+    {
+      kind: "equation",
+      text: "A = (3, 2)",
+    },
+    {
+      kind: "bullet",
+      text: "Move 3 units right along the x-axis.",
+    },
+    {
+      kind: "bullet",
+      text: "Then move 2 units up along the y-axis.",
+    },
+    {
+      kind: "callout",
+      text: "Remember: x comes first, then y.",
+    },
   ],
   diagram: {
     kind: "cartesian",
     labels: [],
     points: [
-      { x: 3, y: 2, label: "A" },
-      { x: -4, y: -2, label: "B" },
+      {
+        x: 3,
+        y: 2,
+        label: "A",
+      },
+      {
+        x: -4,
+        y: -2,
+        label: "B",
+      },
     ],
   },
   check: {
@@ -53,7 +76,12 @@ const resource = {
       body: "The first coordinate measures horizontal position.",
     },
   ],
-  cards: [{ front: "What is the origin?", back: "The point (0, 0)." }],
+  cards: [
+    {
+      front: "What is the origin?",
+      back: "The point (0, 0).",
+    },
+  ],
   questions: [
     {
       question: "What is the x-coordinate of (3, 2)?",
@@ -112,7 +140,11 @@ const testAI = {
       board: {
         ...board(!history.length),
         source: publicSource(source),
-        citations: [{ page: source.pageNumbers[0] }],
+        citations: [
+          {
+            page: source.pageNumbers[0],
+          },
+        ],
         ...(teachingIntent(message).visuals
           ? {
               visual: {
@@ -130,11 +162,19 @@ const testAI = {
                   },
                 ],
                 arrows: [
-                  { x1: 15, y1: 50, x2: 38, y2: 50, label: "3 units right" },
+                  {
+                    x1: 15,
+                    y1: 50,
+                    x2: 38,
+                    y2: 50,
+                    label: "3 units right",
+                  },
                 ],
               },
               textbookVisuals: textbookVisuals(source, [
-                { page: source.pageNumbers[0] },
+                {
+                  page: source.pageNumbers[0],
+                },
               ]),
             }
           : {}),
@@ -148,9 +188,11 @@ const testAI = {
   transcribe: async () => "Explain the origin",
 };
 const mediaDir = mkdtempSync(resolve(tmpdir(), "yo-browser-chapters-"));
-const { app, db, chapters } = createApp({
-  chapterOptions: { mediaDir },
-  db: openDatabase(":memory:"),
+const { app, db, chapters } = await createApp({
+  chapterOptions: {
+    mediaDir,
+  },
+  db: await openDatabase(":memory:"),
   auth: {
     requestLimit: 200,
     production: false,
@@ -166,7 +208,9 @@ app.post("/__test/chapters/:mode", (req, res) => {
       introduction:
         "We will develop the complete chapter through ordered subtopics and examples.",
       topics: Array.from(
-        { length: Math.ceil(inventory.passages.length / 4) },
+        {
+          length: Math.ceil(inventory.passages.length / 4),
+        },
         (_, i) => ({
           title: `Chapter topic ${i + 1}`,
           objectives: [
@@ -205,10 +249,14 @@ app.post("/__test/chapters/:mode", (req, res) => {
     delete testAI.chapterOutline;
     delete testAI.chapterTopic;
   }
-  res.json({ ok: true });
+  res.json({
+    ok: true,
+  });
 });
 app.get("/__test/otp", (req, res) =>
-  res.json({ code: codes.get(req.query.email) }),
+  res.json({
+    code: codes.get(req.query.email),
+  }),
 );
 app.use(express.static(resolve("dist")));
 app.get("/{*path}", (_req, res) => res.sendFile(resolve("dist/index.html")));
@@ -218,11 +266,13 @@ for (const signal of ["SIGTERM", "SIGINT"])
     server.closeAllConnections();
     server.close();
     await chapters.close();
-    db.close();
-    rmSync(mediaDir, { recursive: true, force: true });
+    await db.close();
+    rmSync(mediaDir, {
+      recursive: true,
+      force: true,
+    });
     process.exit(0);
   });
-
 function tone(seconds = 2) {
   const rate = 24000,
     frames = rate * seconds,

@@ -1,35 +1,35 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createApp } from "../server/app.mjs";
-import { openDatabase } from "../server/db.mjs";
+import { openDatabase } from "./database-fixture.mjs";
 import {
   installExperienceTables,
   experienceFor,
 } from "../server/experience.mjs";
 import { DatabaseSync } from "node:sqlite";
-
-test("pre-rebrand accounts keep their profile and skip setup while receiving a versioned introduction", () => {
+test("pre-rebrand accounts keep their profile and skip setup while receiving a versioned introduction", async () => {
   const db = new DatabaseSync(":memory:");
-  db.exec(
+  await db.exec(
     "CREATE TABLE users(id TEXT PRIMARY KEY); INSERT INTO users VALUES('existing');",
   );
   installExperienceTables(db);
-  const old = experienceFor(db, "existing");
+  const old = await experienceFor(db, "existing");
   assert.equal(old.setup_status, "completed");
   assert.equal(old.legacy, 1);
   assert.equal(old.tours.upgrade.status, "not_started");
-  db.prepare("INSERT INTO users VALUES('new')").run();
+  await db.prepare("INSERT INTO users VALUES('new')").run();
   installExperienceTables(db);
-  assert.equal(experienceFor(db, "new").setup_status, "not_started");
-  db.close();
+  assert.equal((await experienceFor(db, "new")).setup_status, "not_started");
+  await db.close();
 });
-
 test("onboarding, subject preferences and tours are validated, durable, private and protected from stale tabs", async () => {
-  const db = openDatabase(":memory:"),
+  const db = await openDatabase(":memory:"),
     codes = new Map();
-  const { app, chapters } = createApp({
+  const { app, chapters } = await createApp({
     db,
-    ai: { available: true },
+    ai: {
+      available: true,
+    },
     auth: {
       production: false,
       secret: "experience-test",
@@ -45,7 +45,11 @@ test("onboarding, subject preferences and tours are validated, durable, private 
       method,
       headers: {
         "Content-Type": "application/json",
-        ...(cookie ? { Cookie: cookie } : {}),
+        ...(cookie
+          ? {
+              Cookie: cookie,
+            }
+          : {}),
       },
       body: body ? JSON.stringify(body) : undefined,
     });
@@ -56,9 +60,24 @@ test("onboarding, subject preferences and tours are validated, durable, private 
     };
   }
   async function login(email) {
-    await req("/auth/request", null, { email }, "POST");
+    await req(
+      "/auth/request",
+      null,
+      {
+        email,
+      },
+      "POST",
+    );
     return (
-      await req("/auth/verify", null, { email, code: codes.get(email) }, "POST")
+      await req(
+        "/auth/verify",
+        null,
+        {
+          email,
+          code: codes.get(email),
+        },
+        "POST",
+      )
     ).cookie;
   }
   try {
@@ -74,26 +93,39 @@ test("onboarding, subject preferences and tours are validated, durable, private 
       setup_status: "in_progress",
       setup_step: 1,
       preferred_book: "science-maharashtra-9",
-      subjectLanguages: { Science: "Hindi" },
+      subjectLanguages: {
+        Science: "Hindi",
+      },
       name: "Maya",
       grade: 9,
     };
     assert.equal(
-      (await req("/experience", a, { ...choices, grade: 10 })).status,
+      (
+        await req("/experience", a, {
+          ...choices,
+          grade: 10,
+        })
+      ).status,
       400,
     );
     assert.equal(
       (
         await req("/experience", a, {
           ...choices,
-          subjectLanguages: { "Unknown subject": "Hindi" },
+          subjectLanguages: {
+            "Unknown subject": "Hindi",
+          },
         })
       ).status,
       400,
     );
     assert.equal(
-      (await req("/experience", a, { ...choices, preferred_book: "unknown" }))
-        .status,
+      (
+        await req("/experience", a, {
+          ...choices,
+          preferred_book: "unknown",
+        })
+      ).status,
       400,
     );
     const saved = await req("/experience", a, choices);
@@ -109,7 +141,12 @@ test("onboarding, subject preferences and tours are validated, durable, private 
     });
     assert.equal(finished.data.experience.locale, "mr");
     assert.equal(
-      (await req("/experience", a, { ...choices, revision: 2 })).status,
+      (
+        await req("/experience", a, {
+          ...choices,
+          revision: 2,
+        })
+      ).status,
       409,
     );
     assert.equal((await req("/experience", b)).data.locale, "en");
@@ -212,6 +249,6 @@ test("onboarding, subject preferences and tours are validated, durable, private 
     await chapters.close();
     server.closeAllConnections();
     await new Promise((resolve) => server.close(resolve));
-    db.close();
+    await db.close();
   }
 });
