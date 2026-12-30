@@ -1,3 +1,5 @@
+import { configureRuntime } from "../server/runtime.mjs";
+configureRuntime();
 // Operator-only authoring workflow; no student endpoint can bulk-publish media.
 import { writeFileSync, mkdirSync } from "node:fs";
 import { resolve } from "node:path";
@@ -10,7 +12,6 @@ import {
 } from "../server/chapter-service.mjs";
 import { tutors } from "../server/catalog.mjs";
 import { defaultTeachingLanguage } from "../shared/teaching-language.mjs";
-
 const args = Object.fromEntries(
   process.argv.slice(2).map((s) => {
     const [k, ...rest] = s.replace(/^--/, "").split("=");
@@ -28,7 +29,7 @@ const ai = createAI({
       console.error("Validation:", JSON.stringify(issues)),
   }),
   bookLibrary = createBookLibrary(),
-  db = openDatabase();
+  db = await openDatabase();
 const book = bookLibrary.catalog.find((b) => b.id === args.book),
   chapterIndex = Number(args.chapter),
   language = args.language || defaultTeachingLanguage(book?.subject);
@@ -47,12 +48,13 @@ const tutor = tutors.find((t) =>
 const renderTopic = args.record
   ? (await import("../server/chapter-video.mjs")).renderChapterVideo
   : undefined;
-const service = createChapterService({
+const service = await createChapterService({
   db,
   ai,
   bookLibrary,
   tutors,
   renderTopic,
+  runJobs: true,
   onJobError: (e) => {
     let message = e.message;
     for (const k of [
@@ -64,31 +66,37 @@ const service = createChapterService({
   },
 });
 const userId = "chapter-authoring-operator";
-db.prepare(
-  "INSERT OR IGNORE INTO users(id,email,name) VALUES(?,?,'Chapter preparation')",
-).run(userId, "chapter-preparation@local.invalid");
+await db
+  .prepare(
+    "INSERT INTO users(id,email,name) VALUES(?,?,'Chapter preparation') ON CONFLICT DO NOTHING",
+  )
+  .run(userId, "chapter-preparation@local.invalid");
 const lessonId = `authoring-${chapterVersion}-${args.book}-${chapterIndex}-${language}`;
 const source = bookLibrary.inventory(book.id, chapterIndex);
-db.prepare(
-  "INSERT OR IGNORE INTO lessons(id,user_id,topic,subject,tutor,language,source_book,source_chapter,source_revision,source_chapter_id) VALUES(?,?,?,?,?,?,?,?,?,?)",
-).run(
-  lessonId,
-  userId,
-  source.title,
-  book.subject,
-  tutor.id,
-  language,
-  book.id,
-  chapterIndex,
-  source.revision,
-  source.chapterId,
-);
-const lesson = db.prepare("SELECT * FROM lessons WHERE id=?").get(lessonId);
+await db
+  .prepare(
+    "INSERT INTO lessons(id,user_id,topic,subject,tutor,language,source_book,source_chapter,source_revision,source_chapter_id) VALUES(?,?,?,?,?,?,?,?,?,?) ON CONFLICT DO NOTHING",
+  )
+  .run(
+    lessonId,
+    userId,
+    source.title,
+    book.subject,
+    tutor.id,
+    language,
+    book.id,
+    chapterIndex,
+    source.revision,
+    source.chapterId,
+  );
+const lesson = await db
+  .prepare("SELECT * FROM lessons WHERE id=?")
+  .get(lessonId);
 try {
   console.log(`Preparing ${book.title}: ${source.title} (${language})`);
-  let state = service.ensure(lesson);
+  let state = await service.ensure(lesson);
   await service.drain();
-  state = service.state(lesson);
+  state = await service.state(lesson);
   if (state.status === "failed") throw new Error(state.error);
   const selected =
     args["all-topics"] || args.publish
@@ -97,17 +105,17 @@ try {
   if (selected.some((t) => !t)) throw new Error("Choose a valid topic index.");
   for (const t of selected) {
     console.log(`Topic ${t.position + 1}/${state.topics.length}: ${t.title}`);
-    if (t.status !== "ready") service.enqueue(state.id, t.id, "topic");
+    if (t.status !== "ready") await service.enqueue(state.id, t.id, "topic");
     await service.drain();
-    const saved = service.topicFor(state.id, t.id);
+    const saved = await service.topicFor(state.id, t.id);
     if (saved.status !== "ready")
       throw new Error(saved.error || "Topic preparation failed.");
     if (args.record && !saved.media) {
       console.log("Preparing narration and rendering video…");
-      service.enqueue(state.id, t.id, "media");
+      await service.enqueue(state.id, t.id, "media");
       await service.drain();
-      if (!service.topicFor(state.id, t.id).media) {
-        const job = db
+      if (!(await service.topicFor(state.id, t.id)).media) {
+        const job = await db
           .prepare(
             "SELECT error FROM chapter_jobs WHERE topic_id=? AND kind='media'",
           )
@@ -116,21 +124,29 @@ try {
       }
     }
   }
-  state = service.state(lesson);
-  const review = resolve("data/chapter-reviews");
-  mkdirSync(review, { recursive: true });
+  state = await service.state(lesson);
+  const review = resolve(
+    process.env.CHAPTER_REVIEW_DIR || "data/chapter-reviews",
+  );
+  mkdirSync(review, {
+    recursive: true,
+  });
   const report = {
     ...state,
-    topics: state.topics.map((t) => ({
-      ...t,
-      board: JSON.parse(service.topicFor(state.id, t.id).board || "null"),
-    })),
+    topics: await Promise.all(
+      state.topics.map(async (t) => ({
+        ...t,
+        board: JSON.parse(
+          (await service.topicFor(state.id, t.id)).board || "null",
+        ),
+      })),
+    ),
   };
   writeFileSync(
     resolve(review, state.id + ".json"),
     JSON.stringify(report, null, 2),
   );
-  if (args.publish) state = service.publish(state.id, args.reviewer);
+  if (args.publish) state = await service.publish(state.id, args.reviewer);
   console.log(
     JSON.stringify(
       {
@@ -140,7 +156,7 @@ try {
         prepared: state.topics.filter((t) => t.status === "ready").length,
         topics: state.topics.length,
         recorded: state.topics.filter((t) => t.media).length,
-        reviewFile: `data/chapter-reviews/${state.id}.json`,
+        reviewFile: resolve(review, state.id + ".json"),
       },
       null,
       2,
@@ -149,5 +165,5 @@ try {
 } finally {
   await service.close();
   bookLibrary.close();
-  db.close();
+  await db.close();
 }

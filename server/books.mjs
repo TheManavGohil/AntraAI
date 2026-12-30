@@ -1,3 +1,4 @@
+import { createFileStorage } from "./storage.mjs";
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { resolve } from "node:path";
 import { createHash } from "node:crypto";
@@ -46,16 +47,17 @@ export function createBookLibrary({
   indexDir = process.env.BOOK_INDEX_DIR || "data/books",
   definitions = localDocuments,
 } = {}) {
+  const originals = createFileStorage(rootDir),
+    indexes = createFileStorage(indexDir);
   const registered = new Map(
     definitions.map((b) => [
       b.id,
-      { ...b, filePath: resolve(rootDir, b.collectionFile || b.file) },
+      { ...b, filePath: originals.path(b.collectionFile || b.file) },
     ]),
   );
   const cache = new Map();
   function load(book, revision) {
-    const indexPath = resolve(
-      indexDir,
+    const indexPath = indexes.path(
       revision ? `revisions/${book.id}/${revision}.json` : book.id + ".json",
     );
     if (!existsSync(indexPath)) return null;
@@ -70,7 +72,7 @@ export function createBookLibrary({
       const index = JSON.parse(readFileSync(indexPath, "utf8"));
       const pdf =
         revision && index.sha256
-          ? resolve(rootDir, "revisions", book.id, index.sha256 + ".pdf")
+          ? originals.path(`revisions/${book.id}/${index.sha256}.pdf`)
           : book.filePath;
       if (!existsSync(pdf)) return null;
       const bytes = readFileSync(pdf);
@@ -105,6 +107,12 @@ export function createBookLibrary({
       });
       const value = { ...index, sha256, chapters, search, pdf };
       cache.set(indexPath, { signature, value });
+      const max = Math.max(1, Number(process.env.BOOK_SEARCH_CACHE_MAX) || 12);
+      while (cache.size > max) {
+        const oldest = cache.keys().next().value;
+        cache.get(oldest).value.search.close();
+        cache.delete(oldest);
+      }
       return value;
     } catch {
       return null;

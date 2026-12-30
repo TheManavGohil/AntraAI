@@ -3,7 +3,6 @@ import assert from "node:assert/strict";
 import { createApp } from "../server/app.mjs";
 import { createAI } from "../server/ai.mjs";
 import { openDatabase } from "../server/db.mjs";
-
 const ai = createAI({
   onInvalidOutput: (issues) =>
     console.error("Output validation:", JSON.stringify(issues)),
@@ -30,9 +29,9 @@ const ai = createAI({
   },
 });
 if (!ai.available) throw new Error("Configure the teaching provider first.");
-const db = openDatabase(":memory:");
+const db = await openDatabase(":memory:");
 let code;
-const { app } = createApp({
+const { app } = await createApp({
   db,
   ai,
   auth: {
@@ -53,7 +52,11 @@ async function request(path, body, method = body ? "POST" : "GET") {
     method,
     headers: {
       "Content-Type": "application/json",
-      ...(cookie ? { Cookie: cookie } : {}),
+      ...(cookie
+        ? {
+            Cookie: cookie,
+          }
+        : {}),
     },
     body: body ? JSON.stringify(body) : undefined,
   });
@@ -64,14 +67,20 @@ async function request(path, body, method = body ? "POST" : "GET") {
   return result;
 }
 try {
-  await request("/auth/request", { email: "live-scene-check@example.test" });
+  await request("/auth/request", {
+    email: "live-scene-check@example.test",
+  });
   await request("/auth/verify", {
     email: "live-scene-check@example.test",
     code,
   });
   await request(
     "/teaching/preferences",
-    { pace: "calm", interests: "everyday objects", reducedMotion: false },
+    {
+      pace: "calm",
+      interests: "everyday objects",
+      reducedMotion: false,
+    },
     "PUT",
   );
   const { lesson } = await request("/lessons", {
@@ -122,7 +131,8 @@ try {
   assert.ok(question);
   assert.equal(question.interaction.answer, undefined);
   const raw = JSON.parse(
-    db.prepare("SELECT board FROM turns WHERE id=?").get(turn.turnId).board,
+    (await db.prepare("SELECT board FROM turns WHERE id=?").get(turn.turnId))
+      .board,
   );
   const correct = raw.sequence.scenes.find((s) => s.id === question.id)
     .interaction.answer;
@@ -161,5 +171,5 @@ try {
 } finally {
   server.closeAllConnections();
   await new Promise((resolve) => server.close(resolve));
-  db.close();
+  await db.close();
 }

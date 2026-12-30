@@ -3,7 +3,6 @@ import assert from "node:assert/strict";
 import { createApp } from "../server/app.mjs";
 import { createAI } from "../server/ai.mjs";
 import { openDatabase } from "../server/db.mjs";
-
 const ai = createAI({
   fetchImpl: async (url, options) => {
     const response = await fetch(url, options);
@@ -29,9 +28,9 @@ const ai = createAI({
 });
 if (!ai.available)
   throw new Error("Configure AI_PROVIDER and its API key first.");
-const db = openDatabase(":memory:");
+const db = await openDatabase(":memory:");
 let code;
-const { app } = createApp({
+const { app } = await createApp({
   db,
   ai,
   auth: {
@@ -52,7 +51,11 @@ async function request(path, body) {
     method: body ? "POST" : "GET",
     headers: {
       "Content-Type": "application/json",
-      ...(cookie ? { Cookie: cookie } : {}),
+      ...(cookie
+        ? {
+            Cookie: cookie,
+          }
+        : {}),
     },
     body: body ? JSON.stringify(body) : undefined,
   });
@@ -64,8 +67,13 @@ async function request(path, body) {
 }
 try {
   const email = "provider-check@example.test";
-  await request("/auth/request", { email });
-  await request("/auth/verify", { email, code });
+  await request("/auth/request", {
+    email,
+  });
+  await request("/auth/verify", {
+    email,
+    code,
+  });
   const { lesson } = await request("/lessons", {
     topic: "Coordinate geometry: ordered pairs and the origin",
     tutor: "dev",
@@ -140,5 +148,5 @@ try {
 } finally {
   server.closeAllConnections();
   await new Promise((resolve) => server.close(resolve));
-  db.close();
+  await db.close();
 }

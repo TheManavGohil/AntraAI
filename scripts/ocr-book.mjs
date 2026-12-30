@@ -1,3 +1,5 @@
+import { configureRuntime } from "../server/runtime.mjs";
+configureRuntime();
 // Explicit page repair: node scripts/ocr-book.mjs <book-id> <PDF-page> [eng|hin|mar]
 import { createWorker } from "tesseract.js";
 import { execFileSync } from "node:child_process";
@@ -26,7 +28,13 @@ if (
   );
 const file = resolve(process.env.BOOKS_DIR || "ebook", book.collectionFile);
 const folder = mkdtempSync(join(tmpdir(), "yolearn-ocr-"));
-mkdirSync("data/ocr-cache", { recursive: true });
+mkdirSync(process.env.OCR_CACHE_DIR || "data/ocr-cache", { recursive: true });
+mkdirSync(
+  process.env.OCR_MODEL_CACHE_DIR ||
+    process.env.OCR_CACHE_DIR ||
+    "data/ocr-cache",
+  { recursive: true },
+);
 let worker;
 try {
   execFileSync("pdftoppm", [
@@ -42,10 +50,17 @@ try {
     join(folder, "page"),
   ]);
   worker = await createWorker(lang, 1, {
-    cachePath: resolve("data/ocr-cache"),
+    cachePath: resolve(
+      process.env.OCR_MODEL_CACHE_DIR ||
+        process.env.OCR_CACHE_DIR ||
+        "data/ocr-cache",
+    ),
   });
   const { data } = await worker.recognize(join(folder, "page.png"));
-  const destination = resolve("data/ocr-cache", `${bookId}-${page}.json`);
+  const destination = resolve(
+    process.env.OCR_CACHE_DIR || "data/ocr-cache",
+    `${bookId}-${page}.json`,
+  );
   writeFileSync(
     destination,
     JSON.stringify(

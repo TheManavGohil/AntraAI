@@ -1,3 +1,5 @@
+import { configureRuntime } from "../server/runtime.mjs";
+configureRuntime();
 import {
   mkdirSync,
   existsSync,

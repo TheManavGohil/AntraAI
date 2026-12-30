@@ -21,7 +21,13 @@
     "check:smtp": "node --env-file-if-exists=.env scripts/check-smtp.mjs",
     "check:scenes": "node --env-file-if-exists=.env scripts/check-scenes.mjs",
     "chapters:prepare": "node --env-file-if-exists=.env scripts/prepare-chapter.mjs",
-    "check:recording": "npm run build && node scripts/check-chapter-video.mjs"
+    "check:recording": "npm run build && node scripts/check-chapter-video.mjs",
+    "db:migrate": "node --env-file-if-exists=.env scripts/migrate.mjs",
+    "db:import-sqlite": "node --env-file-if-exists=.env scripts/import-sqlite.mjs",
+    "auth:invite": "node --env-file-if-exists=.env scripts/invite.mjs",
+    "data:export": "node --env-file-if-exists=.env scripts/export-local.mjs",
+    "data:audit": "node --env-file-if-exists=.env scripts/audit-data.mjs",
+    "worker": "node --env-file-if-exists=.env server/worker.mjs"
   },
   "dependencies": {
     "@fontsource/bricolage-grotesque": "^5.2.0",
@@ -34,6 +40,7 @@
     "lucide-react": "^0.468.0",
     "nodemailer": "^11.4.1",
     "openai": "^6.0.0",
+    "pg": "^8.23.1",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "react-router-dom": "^7.0.0",

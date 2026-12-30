@@ -1,7 +1,9 @@
+import { configureRuntime } from "./runtime.mjs";
+configureRuntime();
 import { createApp } from "./app.mjs";
 import { resolve } from "node:path";
 import express from "express";
-const { app, db, chapters } = createApp();
+const { app, db, chapters, bookLibrary } = await createApp();
 let vite;
 if (process.env.NODE_ENV === "production") {
   app.use(express.static(resolve("dist")));
@@ -9,7 +11,9 @@ if (process.env.NODE_ENV === "production") {
 } else {
   const { createServer } = await import("vite");
   vite = await createServer({
-    server: { middlewareMode: true },
+    server: {
+      middlewareMode: true,
+    },
     appType: "spa",
   });
   app.use(vite.middlewares);
@@ -23,7 +27,8 @@ for (const signal of ["SIGINT", "SIGTERM"])
     server.close(async () => {
       await vite?.close();
       await chapters.close();
-      db.close();
+      bookLibrary.close();
+      await db.close();
       process.exit(0);
     }),
   );

@@ -174,95 +174,206 @@ function Login() {
         </div>
       </section>
       <section className="antra-signin">
-        <div className="login-form-inner">
-          <span className="eyebrow">YOUR STUDY SPACE IS WAITING</span>
-          <h2>{sent ? "Check your inbox." : "Hello, curious mind."}</h2>
-          <p>
-            {sent
-              ? "One small step and you’re in."
-              : "Sign in or create your account with your email."}
-          </p>
-          <form onSubmit={sent ? verify : send}>
-            {sent ? (
-              <>
-                <p>
-                  Enter the 6-digit code for <strong>{email}</strong>
-                </p>
+        {config.authMode === "invite-password" ? (
+          <PilotSignIn setUser={setUser} />
+        ) : (
+          <div className="login-form-inner">
+            <span className="eyebrow">YOUR STUDY SPACE IS WAITING</span>
+            <h2>{sent ? "Check your inbox." : "Hello, curious mind."}</h2>
+            <p>
+              {sent
+                ? "One small step and you’re in."
+                : "Sign in or create your account with your email."}
+            </p>
+            <form onSubmit={sent ? verify : send}>
+              {sent ? (
+                <>
+                  <p>
+                    Enter the 6-digit code for <strong>{email}</strong>
+                  </p>
+                  <label className="field">
+                    Verification code
+                    <input
+                      autoFocus
+                      inputMode="numeric"
+                      autoComplete="one-time-code"
+                      value={code}
+                      maxLength={6}
+                      onChange={(e) =>
+                        setCode(e.target.value.replace(/\D/g, ""))
+                      }
+                      required
+                      pattern="[0-9]{6}"
+                      className="otp"
+                    />
+                  </label>
+                </>
+              ) : (
                 <label className="field">
-                  Verification code
+                  Email address
                   <input
-                    autoFocus
-                    inputMode="numeric"
-                    autoComplete="one-time-code"
-                    value={code}
-                    maxLength={6}
-                    onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))}
+                    type="email"
+                    autoComplete="email"
+                    placeholder="you@example.com"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
                     required
-                    pattern="[0-9]{6}"
-                    className="otp"
                   />
                 </label>
-              </>
-            ) : (
-              <label className="field">
-                Email address
-                <input
-                  type="email"
-                  autoComplete="email"
-                  placeholder="you@example.com"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  required
-                />
-              </label>
-            )}
-            <ErrorBox error={error} />
-            <button className="primary full" disabled={busy}>
-              {busy ? "Please wait…" : sent ? "Verify" : "Continue"}
-              <ArrowRight size={18} />
-            </button>
-            {sent && (
-              <div className="signin-resend">
-                <button
-                  type="button"
-                  className="text-button"
-                  onClick={() => {
-                    setSent(false);
-                    setCode("");
-                    setError("");
-                  }}
-                >
-                  Change email
-                </button>
-                <button
-                  type="button"
-                  className="text-button"
-                  disabled={count > 0 || busy}
-                  onClick={send}
-                >
-                  {count ? `Resend in ${count}s` : "Resend code"}
-                </button>
-              </div>
-            )}
-            {delivery === "server-terminal" && (
-              <p className="notice">
-                Local email delivery is off. Your real one-time code is in the
-                running server terminal.
-              </p>
-            )}
-          </form>
-          <p className="signin-privacy">
-            <ShieldCheck size={17} />A secure sign-in code. No password to
-            remember.
-          </p>
-          <div className="signin-language-note">
-            <span>English</span>
-            <i /> हिन्दी <i /> मराठी{" "}
-            <p>Learn in a language that feels like you.</p>
+              )}
+              <ErrorBox error={error} />
+              <button className="primary full" disabled={busy}>
+                {busy ? "Please wait…" : sent ? "Verify" : "Continue"}
+                <ArrowRight size={18} />
+              </button>
+              {sent && (
+                <div className="signin-resend">
+                  <button
+                    type="button"
+                    className="text-button"
+                    onClick={() => {
+                      setSent(false);
+                      setCode("");
+                      setError("");
+                    }}
+                  >
+                    Change email
+                  </button>
+                  <button
+                    type="button"
+                    className="text-button"
+                    disabled={count > 0 || busy}
+                    onClick={send}
+                  >
+                    {count ? `Resend in ${count}s` : "Resend code"}
+                  </button>
+                </div>
+              )}
+              {delivery === "server-terminal" && (
+                <p className="notice">
+                  Local email delivery is off. Your real one-time code is in the
+                  running server terminal.
+                </p>
+              )}
+            </form>
+            <p className="signin-privacy">
+              <ShieldCheck size={17} />A secure sign-in code. No password to
+              remember.
+            </p>
+            <div className="signin-language-note">
+              <span>English</span>
+              <i /> हिन्दी <i /> मराठी{" "}
+              <p>Learn in a language that feels like you.</p>
+            </div>
           </div>
-        </div>
+        )}
         <footer>AntraAI · Made for the way you understand.</footer>
       </section>
     </main>
+  );
+}
+
+function PilotSignIn({ setUser }) {
+  const [token, setToken] = useState(
+    () => new URLSearchParams(location.hash.slice(1)).get("invite") || "",
+  );
+  const [activate, setActivate] = useState(!!token),
+    [username, setUsername] = useState(""),
+    [password, setPassword] = useState(""),
+    [error, setError] = useState(""),
+    [busy, setBusy] = useState(false);
+  async function submit(e) {
+    e.preventDefault();
+    setBusy(true);
+    setError("");
+    try {
+      const result = await post(
+        activate ? "/auth/activate" : "/auth/login",
+        activate ? { token: token.trim(), password } : { username, password },
+      );
+      if (activate)
+        history.replaceState(null, "", location.pathname + location.search);
+      setPassword("");
+      setToken("");
+      setUser(result.user);
+    } catch (e) {
+      setError(e.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <div className="login-form-inner">
+      <span className="eyebrow">YOUR STUDY SPACE IS WAITING</span>
+      <h2>{activate ? "Make yourself at home." : "Welcome back."}</h2>
+      <p>
+        {activate
+          ? "Use your invitation and choose a password to begin."
+          : "Sign in with the username your teacher shared."}
+      </p>
+      <form onSubmit={submit}>
+        {activate ? (
+          <label className="field">
+            Invitation code
+            <input
+              value={token}
+              onChange={(e) => setToken(e.target.value)}
+              autoComplete="off"
+              required
+              minLength={43}
+              maxLength={43}
+            />
+          </label>
+        ) : (
+          <label className="field">
+            Username
+            <input
+              value={username}
+              onChange={(e) => setUsername(e.target.value)}
+              autoComplete="username"
+              autoCapitalize="none"
+              spellCheck={false}
+              required
+              maxLength={40}
+            />
+          </label>
+        )}
+        <label className="field">
+          {activate ? "Choose a password" : "Password"}
+          <input
+            type="password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            autoComplete={activate ? "new-password" : "current-password"}
+            minLength={activate ? 10 : 1}
+            maxLength={128}
+            required
+          />
+        </label>
+        {activate && (
+          <p>Use at least 10 characters. Keep your password private.</p>
+        )}
+        <ErrorBox error={error} />
+        <button className="primary full" disabled={busy}>
+          {busy ? "Please wait…" : activate ? "Activate my account" : "Sign in"}
+          <ArrowRight size={18} />
+        </button>
+        <button
+          type="button"
+          className="text-button"
+          onClick={() => {
+            setActivate(!activate);
+            setPassword("");
+            setError("");
+          }}
+        >
+          {activate ? "I already have an account" : "I have an invitation"}
+        </button>
+      </form>
+      <p className="signin-privacy">
+        <ShieldCheck size={17} />
+        Ask your teacher for an invitation or password reset.
+      </p>
+    </div>
   );
 }

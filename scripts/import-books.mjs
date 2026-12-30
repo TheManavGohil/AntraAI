@@ -1,3 +1,5 @@
+import { configureRuntime } from "../server/runtime.mjs";
+configureRuntime();
 import { execFileSync } from "node:child_process";
 import {
   existsSync,
@@ -29,7 +31,10 @@ for (const book of localDocuments) {
       ),
     )
     .flatMap((page) => {
-      const path = resolve("data/ocr-cache", `${book.id}-${page}.json`);
+      const path = resolve(
+        process.env.OCR_CACHE_DIR || "data/ocr-cache",
+        `${book.id}-${page}.json`,
+      );
       if (!existsSync(path)) return [];
       const candidate = JSON.parse(readFileSync(path, "utf8"));
       return candidate.reviewed === true &&
